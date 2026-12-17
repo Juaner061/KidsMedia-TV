@@ -1,0 +1,65 @@
+# ---- 密钥与本地配置 (永不入库) ----
+config.yaml
+.env
+.env.*
+run/
+*.token
+*.keystore
+*.jks
+
+# ---- 凭据类文件 (插件登录态, 严禁提交) ----
+bili_cookies.json
+xhs_cookies.json
+cookies.txt
+bilicon.txt
+*.cookies
+pair_token.json
+
+# ---- 模型二进制 (git 不跟踪, 下载方式见 core/README.md) ----
+*.onnx
+*.tar.bz2
+core/asr/sherpa-onnx-sense-voice-*/
+core/kws/sherpa-onnx-kws-*/
+
+# ---- 运行时产物 ----
+__pycache__/
+*.pyc
+logs/
+*.log
+*.err
+hub_requests.log
+elevated_setup_result.txt
+last_pcm.raw
+brain/out/
+brain/voice_prompt.txt
+media_library/
+media/scan_trigger
+media/media_catalog.json
+media/media_meta_cache.json
+media/playlist_names.json
+media/progress.json
+media/family_favorites.json
+media/cover_cache/
+media/remote_tokens.json
+media/remote_tokens.*.tmp
+media/resolver_config.json
+
+# ---- 开发环境 ----
+.venv/
+venv/
+.idea/
+.vscode/
+*.swp
+
+# ---- 杂项 ----
+*.wav
+*.mp4
+*.mkv
+*.mp3
+*.apk
+*.idsig
+android/.gradle/
+android/**/build/
+android/local.properties
+Thumbs.db
+.DS_Store

@@ -1,0 +1,67 @@
+# KidsMedia-TV 配置模板
+# 复制为 config.yaml 后按需修改; 所有项均可缺省 (走安全默认值:
+# bind 127.0.0.1、随机 token)。config.yaml 已被 .gitignore 排除。
+# 环境变量同名项 (KMTV_*) 优先级高于本文件。
+# ============================================================
+
+server:
+  # 后端三服务监听地址。默认 127.0.0.1 (仅本机, 最安全)。
+  # 电视直连家庭局域网时改为 0.0.0.0, 并配合防火墙白名单 (watchdog/setup_firewall.ps1)。
+  bind: "127.0.0.1"
+  # 固定鉴权 token (留空 = 每个服务首次启动生成随机 token 并写入 run/<service>.token)。
+  # 电视端填写三个服务的 token。停服后删除 run/*.token，再启动可轮换自动生成的 token。
+  auth_token: ""
+  ports:
+    asr: 8300        # ASR 服务端口 (core/asr/asr_server.py)
+    media: 8090      # 媒体服务端口 (media/media_server.py)
+    brain: 8310      # 大脑服务端口 (brain/brain_server.py)
+
+# LLM 后端: Anthropic Messages 兼容端点。留空密钥使用本地规则与故事模板。
+# ------------------------------------------------------------
+llm:
+  # API 端点。默认为智谱 GLM 的 Anthropic 兼容入口; 换厂商只改这一行 + model。
+  # 自建服务须提供 Anthropic Messages 请求体和流式事件。
+  base_url: "https://open.bigmodel.cn/api/anthropic/v1/messages"
+  # 模型名。意图解析用量极小 (~120 token/次), flash 级即可; 故事生成建议同级或更高。
+  model: "glm-4-flash"
+  # API 密钥。占位符! 填你自己的 key; 更推荐用环境变量 KMTV_LLM_API_KEY, 仓库/配置不落密钥。
+  api_key: ""
+  # 请求超时 (秒)。
+  timeout: 20
+
+# ------------------------------------------------------------
+# ASR 后端: SenseVoice int8 本地模型 (默认)。换后端见 docs/ai-backends.md
+# ------------------------------------------------------------
+asr:
+  # 模型目录 (相对仓库根或绝对路径均可)。模型不进 git, 下载方式见 core/README.md。
+  model_dir: "core/asr/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17"
+
+# ------------------------------------------------------------
+# TTS 后端: backend 选择本地 CosyVoice3 或云端 edge-tts (无 GPU 降级路径)
+# ------------------------------------------------------------
+tts:
+  # disabled = 关闭。cosyvoice = 本地 GPU 合成。edge-tts = 微软在线语音。
+  backend: "disabled"
+  # Edge TTS 音色，需要安装 requirements-edge.txt 和 FFmpeg。
+  edge_voice: "zh-CN-XiaoxiaoNeural"
+  # --- cosyvoice 专属 ---
+  # CosyVoice 独立部署的仓库路径 (开源版不内置, 见 docs/ai-backends.md §TTS)。
+  cosyvoice_repo: ""
+  # CosyVoice 独立 venv 的 site-packages 路径 (依赖栈与主服务隔离)。
+  cosyvoice_site: ""
+  # 模型目录 (相对 cosyvoice_repo)。Fun-CosyVoice3-0.5B 需 ~3.4GB 显存 (fp16)。
+  model: "pretrained_models/Fun-CosyVoice3-0.5B"
+  # TTS 空闲多少秒后自动降级到 CPU 释放显存 (热切换 <1s)。
+  idle_unload_s: 180
+
+# ------------------------------------------------------------
+# 媒体库: 目录即索引 (目录=系列, 绘本目录=图画书), 见 media/README.md
+# ------------------------------------------------------------
+media:
+  # 媒体库根目录。NAS 部署直接指向共享目录; 环境变量 KMTV_MEDIA_ROOT 优先。
+  root: "media_library"
+  # ffmpeg 可执行文件 (封面代表帧提取); 默认用 PATH 里的 ffmpeg。
+  ffmpeg: "ffmpeg"
+  # 可选电视电源控制用 KMTV_ADB_SERIAL 显式启用，使用 KMTV_ADB 指定 adb。
+  # 电视的局域网 IP: media 服务 TV 设备端点的白名单 (环境变量 KMTV_TV_IP 优先)。
+  tv_ip: ""

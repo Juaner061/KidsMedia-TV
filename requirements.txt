@@ -1,0 +1,8 @@
+# Backend dependencies for Python 3.12. TTS providers are installed separately.
+numpy==2.2.6
+sherpa-onnx==1.12.28
+pypinyin==0.55.0
+PyYAML==6.0.3
+Pillow==12.2.0
+qrcode==8.2
+colorama==0.4.6; sys_platform == "win32"

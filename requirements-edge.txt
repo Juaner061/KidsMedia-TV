@@ -1,0 +1,2 @@
+# Install alongside requirements.txt when enabling Edge TTS.
+edge-tts==7.4.2

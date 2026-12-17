@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f7">
+<link rel="manifest" href="/manifest.json">
+<title>小酷</title>
+<style>
+:root{
+  --bg:#0b0e14; --surface:#141924; --surface-2:#1c2331; --line:#262f3f;
+  --text:#e8edf4; --text-muted:#8b99ad; --accent:#4fc3f7; --accent-dim:#24405e;
+  --danger:#a03040; --success:#7ce38b;
+  --radius-s:8px; --radius-m:12px; --radius-l:16px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;padding-bottom:calc(76px + env(safe-area-inset-bottom));}
+button{font-family:inherit;border:none;cursor:pointer}
+img{display:block}
+.wrap{max-width:520px;margin:0 auto;padding:0 var(--s3) calc(env(safe-area-inset-bottom) + 8px)}
+.top{display:flex;align-items:center;gap:var(--s2);padding:calc(var(--s3) + env(safe-area-inset-top)) 0 var(--s3)}
+.top .logo{font-size:20px;font-weight:700;color:#fff}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--danger);flex:none}
+.dot.on{background:var(--success)}
+.top .st{color:var(--text-muted);font-size:13px}
+/* ---------- Compact Now Playing ---------- */
+.np{background:var(--surface);border-radius:var(--radius-l);padding:var(--s3);margin-bottom:var(--s4)}
+.np .row1{display:flex;gap:var(--s3)}
+.cov{position:relative;flex:none;border-radius:var(--radius-m);overflow:hidden;background:var(--surface-2)}
+.cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cov>.ph{position:absolute;inset:0}
+.np .cov{width:96px;height:96px}
+.np .info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.np .t{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .sub{color:var(--text-muted);font-size:13px}
+.np .times{color:var(--text-muted);font-size:12px;font-variant-numeric:tabular-nums}
+.np .times .r{float:right}
+.slider{width:100%;height:24px;margin:var(--s1) 0 0;accent-color:var(--accent)}
+.ctl{display:flex;gap:var(--s2);margin-top:var(--s2)}
+.cbtn{flex:1;height:44px;border-radius:var(--radius-m);background:var(--accent-dim);color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.cbtn svg{width:20px;height:20px;fill:#fff}
+.cbtn.pri{background:#2f5680}
+.cbtn:disabled{opacity:.35}
+.volrow{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2)}
+.volrow svg{width:16px;height:16px;fill:var(--text-muted);flex:none}
+.volrow .slider{flex:1;margin:0;height:20px}
+.volrow .vpct{color:var(--text-muted);font-size:12px;width:36px;text-align:right;
+  font-variant-numeric:tabular-nums;flex:none}
+.ctl2{display:flex;gap:var(--s2);margin-top:var(--s2)}
+.cbtn2{flex:1;height:36px;border-radius:var(--radius-m);background:var(--surface-2);color:var(--text-muted);
+  display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
+.cbtn2 svg{width:16px;height:16px;fill:var(--text-muted)}
+.cbtn2.stop{background:#3a1b22;color:#e8a0a8}
+.cbtn2.stop svg{fill:#e8a0a8}
+/* P19: 酷狗式控制行 + 播放列表抽屉 */
+.ctl.kugou{align-items:center;justify-content:space-between;gap:var(--s2);padding:0 2px}
+.kbtn{width:54px;height:54px;border-radius:var(--radius-m);background:transparent;color:var(--text-muted);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.kbtn svg{width:24px;height:24px;fill:var(--text-muted)}
+.kbtn .klbl{font-size:9px;line-height:1}
+.kbtn.on{color:#5a9cf8}.kbtn.on svg{fill:#5a9cf8}.kbtn.on .klbl{color:#5a9cf8}
+.kbtn:disabled{opacity:.35}
+.kbig{width:64px;height:64px;border-radius:50%;background:#2f5680;display:flex;align-items:center;justify-content:center;
+  flex:none;box-shadow:0 4px 14px rgba(47,86,128,.45)}
+.kbig svg{width:30px;height:30px;fill:#fff}
+.kbig:disabled{opacity:.35}
+.plitem{display:block;width:100%;text-align:left;padding:11px 12px;font-size:14px;color:#dbe4ee;
+  background:none;border:0;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plitem.on{color:#5a9cf8;background:rgba(90,156,248,.08)}
+.plnow{font-size:11px}
+/* idle 态 */
+.idle{display:flex;align-items:center;gap:var(--s3)}
+.idle .msg{flex:1}
+.idle .msg .t1{font-size:15px;font-weight:600}
+.idle .msg .t2{color:var(--text-muted);font-size:13px;margin-top:2px}
+.idle .go{background:var(--accent-dim);color:#fff;border-radius:var(--radius-m);padding:10px 14px;font-size:13px}
+/* ---------- Skeletons ---------- */
+.sk{position:relative;overflow:hidden;background:var(--surface-2);border-radius:var(--radius-m)}
+.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);
+  animation:sh 1.2s infinite}
+@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* ---------- Sections / horizontal rows ---------- */
+.sec{margin-bottom:var(--s4)}
+.sec-h{display:flex;align-items:baseline;margin:0 var(--s1) var(--s2)}
+.sec-h .name{font-size:16px;font-weight:700;color:#c7d0dc}
+.sec .row{display:flex;gap:var(--s3);overflow-x:auto;padding:2px var(--s1) var(--s2);scrollbar-width:none}
+.sec .row::-webkit-scrollbar{display:none}
+.fcard{flex:0 0 38%;max-width:160px;min-width:128px}
+.fcard .cov{width:100%;aspect-ratio:3/2;cursor:pointer}
+.fcard.cw .cov{aspect-ratio:16/9}
+.fcard .t{font-size:14px;color:var(--text);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcard .s{font-size:12px;color:var(--text-muted);margin-top:1px}
+.fcard .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.18)}
+.fcard .bar i{display:block;height:100%;background:var(--accent)}
+.fcard .ep{position:absolute;left:6px;bottom:8px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000}
+/* designed placeholders (禁止 ❓) */
+.ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  font-weight:700;color:rgba(255,255,255,.45)}
+.ph.animation{background:linear-gradient(135deg,#1e3252,#2c4a78)}
+.ph.songs{background:linear-gradient(135deg,#3a2e52,#55417a)}
+.ph.book{background:linear-gradient(135deg,#4a3a28,#6e5840)}
+.ph.audio{background:linear-gradient(135deg,#2e4436,#40624e)}
+.ph span{font-size:26px}
+/* ---------- Detail ---------- */
+#detailView{display:none}
+.dhead{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:var(--s2);
+  background:var(--bg);padding:calc(var(--s3) + env(safe-area-inset-top)) 0 var(--s3);
+  border-bottom:1px solid var(--line)}
+.back{display:flex;align-items:center;gap:2px;color:var(--accent);background:none;font-size:15px;
+  padding:8px 10px 8px 0;min-height:44px}
+.back svg{width:18px;height:18px;fill:var(--accent)}
+.dhead .title{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.dhero{display:flex;gap:var(--s3);margin-bottom:var(--s4)}
+.dhero .cov{width:132px;height:132px}
+.dhero .info{flex:1;min-width:0}
+.dhero .t{font-size:19px;font-weight:700;line-height:1.25}
+.dhero .m{color:var(--text-muted);font-size:13px;margin:6px 0 12px}
+.chips{display:flex;gap:var(--s2);overflow-x:auto;padding-bottom:var(--s2);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border-radius:18px;padding:8px 14px;font-size:13px;background:var(--surface);
+  color:var(--text-muted);min-height:34px;display:flex;align-items:center}
+.chip.on{background:var(--accent-dim);color:#fff;font-weight:600}
+.rng{margin:var(--s2) 0 var(--s3)}
+/* episode grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:var(--s2)}
+.cell{background:var(--surface);border:2px solid transparent;border-radius:var(--radius-m);
+  padding:14px 4px;text-align:center;position:relative;min-height:56px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.cell .n{font-size:18px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.cell .st{font-size:11px;color:var(--text-muted)}
+.cell.playing{border-color:var(--accent)}
+.cell.playing .st{color:var(--accent)}
+.cell.watched .n{color:var(--text-muted)}
+/* episode list */
+.eplist .erow{display:flex;align-items:center;gap:var(--s3);background:var(--surface);
+  border-radius:var(--radius-m);padding:12px var(--s3);margin-bottom:var(--s2);border:2px solid transparent}
+.eplist .erow.playing{border-color:var(--accent)}
+.eplist .erow.playing .ttl::after{content:" · 正在播放";color:var(--accent);font-size:12px}
+.eplist .num{width:26px;text-align:center;color:var(--text-muted);font-size:14px;font-variant-numeric:tabular-nums;flex:none}
+.eplist .ttl{flex:1;font-size:14px;color:var(--text);min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eplist .go{flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent-dim);
+  display:flex;align-items:center;justify-content:center}
+.eplist .go svg{width:18px;height:18px;fill:#fff}
+/* ---------- Mini player ---------- */
+#mini{position:fixed;left:0;right:0;bottom:0;z-index:8;display:none;
+  padding:8px var(--s3) calc(8px + env(safe-area-inset-bottom));
+  background:rgba(15,19,28,.96);border-top:1px solid var(--line)}
+#mini .in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:var(--s2)}
+#mini .cov{width:42px;height:42px;border-radius:var(--radius-s)}
+#mini .tt{flex:1;min-width:0}
+#mini .tt .a{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .tt .b{font-size:11px;color:var(--text-muted)}
+#mini .mb{width:42px;height:42px;border-radius:50%;background:var(--accent-dim);
+  display:flex;align-items:center;justify-content:center;flex:none}
+#mini .mb svg{width:18px;height:18px;fill:#fff}
+/* ---------- Toast / modal ---------- */
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));
+  background:#2c3646;color:#fff;font-size:13px;padding:10px 18px;border-radius:20px;z-index:20;
+  display:none;max-width:82%;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:30}
+.modal .box{background:var(--surface);padding:22px;border-radius:var(--radius-l);width:86%;max-width:360px}
+.modal input{width:100%;font-size:24px;letter-spacing:8px;text-align:center;padding:10px;border-radius:10px;
+  border:1px solid var(--line);background:#0e131d;color:#fff}
+.modal .tip{color:var(--text-muted);font-size:14px;margin-bottom:10px}
+.err{color:var(--bad);font-size:13px;margin-top:8px}
+
+/* 家庭影院：轻底色与深色遥控面板，统一卡片、字体、触摸尺寸。 */
+:root{--bg:#f4f5f7;--surface:#fff;--surface-2:#e9edf2;--line:#dce2ea;--text:#202b3c;--text-muted:#738094;--accent:#4265d6;--accent-dim:#edf1ff;--danger:#c35360;--success:#69bba0;--bad:#c35360;--radius-l:24px;--radius-m:14px}
+body{line-height:1.5}button,input{touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid #849bee;outline-offset:3px}
+.wrap{padding:0 20px 24px}.top{padding:26px 0 22px;gap:8px}.brand{display:flex;flex-direction:column;flex:1;gap:3px}.eyebrow{font-size:9px;letter-spacing:2.2px;color:#8490a2;font-weight:700}.top .logo{color:var(--text);font-size:22px;letter-spacing:-.7px}.top .st{font-size:11px}.dot{width:6px;height:6px}
+.np{background:#202c41;color:#f6f8fc;padding:20px;border-radius:24px;margin-bottom:30px;box-shadow:0 12px 26px #17233c12}.np-label{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px;color:#b5c2d5;margin-bottom:16px}.np-label span{letter-spacing:0;color:#8395b0;font-size:10px}.np .cov{width:78px;height:78px;border-radius:16px}.np .t{font-size:18px;font-weight:600}.np .sub,.np .times{color:#aebbd0}.np .times{margin-top:5px}.np .slider{accent-color:#a7bafa}.np .row1{gap:16px}.kbtn{width:48px;height:56px;color:#bfcbdf}.kbtn svg{fill:#bfcbdf;width:22px;height:22px}.kbtn .klbl{font-size:10px}.kbig{width:60px;height:60px;background:#e9eeff;box-shadow:none}.kbig svg{fill:#263e72}.ctl.kugou{margin:12px 0 8px}.np .volrow svg,.np .vpct{fill:#aebbd0;color:#aebbd0}.np .ctl2{margin-top:14px;gap:6px;padding-top:12px;border-top:1px solid #ffffff12}.np .cbtn2{height:44px;background:transparent;color:#b8c5d9;font-size:11px}.np .cbtn2 svg{fill:#b8c5d9}.np .cbtn2.stop{color:#efafba}.np .cbtn2.stop svg{fill:#efafba}.idle .go{background:#e9eeff;color:#29467e}.idle .msg .t2{color:#aebbd0}
+.sec{margin-bottom:28px}.sec-h{align-items:center;justify-content:space-between;margin:0 0 12px}.sec-h .name{font-size:19px;color:var(--text);letter-spacing:-.5px}.section-note{font-size:11px;color:var(--text-muted)}.sec .row{gap:14px;padding:0 0 8px;scroll-snap-type:x proximity}.fcard{flex-basis:43%;min-width:138px;max-width:176px;scroll-snap-align:start}.fcard .cov{aspect-ratio:4/3;border-radius:18px;background:#e6eaf0}.fcard .t{font-weight:600;margin-top:10px;font-size:14px}.fcard .s{font-size:11px;margin-top:3px}.fcard .ep{background:#17243daa;padding:2px 7px;border-radius:6px;font-size:10px;text-shadow:none}
+.dhead{margin-bottom:20px}.back{color:var(--text);font-size:13px}.back svg{fill:var(--text)}.dhero{gap:16px;margin-bottom:24px}.dhero .cov{width:110px;height:146px;border-radius:18px}.dhero .t{font-size:22px}.dhero .m{font-size:11px;line-height:1.7}.cbtn{color:var(--accent);background:var(--accent-dim);font-size:12px}.cbtn svg{fill:var(--accent)}.cbtn.pri{background:var(--accent);color:#fff}.cbtn.pri svg{fill:#fff}.chip{min-height:44px;padding:10px 16px;border:1px solid var(--line);background:#fff;color:#6d798b;font-size:12px}.chip.on{background:var(--text);border-color:var(--text);color:#fff}.rng .chip{min-height:40px;border-radius:12px}.grid{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px}.cell{min-height:68px;border:1px solid #e4e8ee;border-radius:14px;cursor:pointer}.cell .n{font-size:19px;font-weight:500}.cell.playing{background:#eef2ff;border:1px solid var(--accent)}.eplist .erow{border:1px solid #e4e8ee;padding:8px 12px;cursor:pointer}.eplist .go{background:#eff2f9;width:36px;height:36px}.eplist .go svg{fill:var(--accent)}
+#mini{background:#202c41;color:#fff;border:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom))}#mini .tt .b{color:#aebbd0}#mini .mb{background:#354660}#toast{background:#202c41;box-shadow:0 8px 24px #17243d26}.modal{background:#17243d88}.modal input{background:#f4f5f7;color:var(--text);height:58px}.modal .box{padding:28px}.modal .btnrow{margin-top:20px}#plist>div{background:#fff!important;border-radius:24px 24px 0 0!important}.plitem{color:var(--text);min-height:44px}.plitem.on{background:#edf1ff;color:var(--accent)}
+@media(max-width:360px){.wrap{padding-left:14px;padding-right:14px}.top .logo{font-size:20px}.section-note{font-size:10px}.dhero .cov{width:92px;height:128px}.dhero .t{font-size:19px}.np{padding:16px}.kbtn{width:42px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><span class="eyebrow">FAMILY CINEMA</span><span class="logo">小酷 · 家庭影院</span></div>
+    <span class="dot" id="tvDot"></span><span class="st" id="tvStatus">检查中…</span>
+  </div>
+
+  <!-- HOME -->
+  <div id="homeView">
+    <div class="np" id="npCard"><div class="np-label">客厅遥控器<span>就在手边</span></div>
+      <div class="idle" id="npIdle" style="display:none">
+        <div class="msg">
+          <div class="t1" id="idleT1">客厅电视在线</div>
+          <div class="t2">当前没有播放内容</div>
+        </div>
+        <button class="go" onclick="scrollToCat('cat_animation')">浏览动画</button>
+      </div>
+      <div id="npBody">
+        <div class="row1">
+          <div class="cov" id="npCovBox"><span class="ph animation" id="npPh"><span>▶</span></span>
+            <img id="npCover" alt="" onerror="this.style.display='none'"></div>
+          <div class="info">
+            <div class="t" id="npTitle"></div>
+            <div class="sub" id="npSub"></div>
+            <div class="times"><span id="tPos">0:00</span><span class="r" id="tDur">0:00</span></div>
+          </div>
+        </div>
+        <input class="slider" type="range" id="seek" min="0" max="1000" value="0">
+        <div class="ctl kugou">
+          <button class="kbtn" id="btnMode" onclick="toggleMode()">
+            <svg viewBox="0 0 24 24" id="modeIconSeq"><path d="M7 7h10l-3-3m3 3l-3 3M17 17H7l3 3m-3-3l3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 24 24" id="modeIconRnd" style="display:none"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+            <span class="klbl" id="modeTxt">顺序</span>
+          </button>
+          <button class="kbtn" aria-label="上一集" onclick="cmd('PREVIOUS')"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+          <button class="kbig" aria-label="暂停或继续" id="btnPause" onclick="togglePause()"><svg viewBox="0 0 24 24" id="ppIcon"><path d="M6 19h4V5H6zm8-14v14h4V5z"/></svg><span id="ppTxt" style="display:none">暂停</span></button>
+          <button class="kbtn" aria-label="下一集" onclick="cmd('NEXT')"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+          <button class="kbtn" aria-label="打开选集列表" id="btnPlist" onclick="openPlist()"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm13-1v3h3v2h-3v3h-2v-3h-3v-2h3v-3z"/></svg></button>
+        </div>
+        <div class="volrow">
+          <svg viewBox="0 0 24 24" id="volIcon"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+          <input class="slider" type="range" id="vol" min="0" max="100" value="30">
+          <span class="vpct" id="volPct">30%</span>
+        </div>
+        <div class="ctl2">
+          <button class="cbtn2" id="btnPower" onclick="cmd('TV_POWER')"><svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.13 19 9.44 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.56 1.01-4.87 2.59-6.41L6.17 4.17C4.23 5.82 3 8.26 3 11c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>电源</button>
+          <button class="cbtn2" id="btnVideo" onclick="cmd('SHOW_VIDEO')" style="display:none"><svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/></svg>画面</button>
+          <button class="cbtn2" id="btnMute" onclick="toggleMute()"><svg viewBox="0 0 24 24" id="muteIcon"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg><span id="muteTxt">静音</span></button>
+          <button class="cbtn2 stop" onclick="cmd('STOP')"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>停止</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec" id="sec_cw" style="display:none">
+      <div class="sec-h"><span class="name">继续观看</span></div>
+      <div class="row" id="cwList"></div>
+    </div>
+    <div class="sec" id="sec_animation" style="display:none">
+      <div class="sec-h"><span class="name">动画时光</span><span class="section-note">一起看点喜欢的</span></div>
+      <div class="row" id="cat_animation"></div>
+    </div>
+    <div class="sec" id="sec_songs" style="display:none">
+      <div class="sec-h"><span class="name">唱唱跳跳</span><span class="section-note">儿歌与音乐</span></div>
+      <div class="row" id="cat_songs"></div>
+    </div>
+    <div class="sec" id="sec_book" style="display:none">
+      <div class="sec-h"><span class="name">故事时间</span><span class="section-note">慢慢读，慢慢听</span></div>
+      <div class="row" id="cat_book"></div>
+    </div>
+  </div>
+
+  <!-- DETAIL -->
+  <div id="detailView">
+    <div class="dhead">
+      <button class="back" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6z"/></svg>首页</button>
+      <div class="title" id="dTitle"></div>
+    </div>
+    <div class="dhero">
+      <div class="cov" id="dCovBox"><span class="ph animation" id="dPh"><span>▶</span></span>
+        <img id="dCover" alt="" onerror="this.style.display='none'"></div>
+      <div class="info">
+        <div class="t" id="dName"></div>
+        <div class="m" id="dMeta"></div>
+        <button class="cbtn pri" id="dResume" style="width:100%;max-width:220px" onclick="playCurrent()">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span id="dResumeTxt">播放第1集</span></button>
+        <button class="cbtn" id="dRandom" style="width:100%;max-width:220px;margin-top:10px" onclick="playRandom()">
+          <svg viewBox="0 0 24 24"><path d="M10.6 9.2 5.6 4.2 4.2 5.6l5 5 1.4-1.4zM14.5 4l2.1 2.1-12 12L3 16.6 15 4.6zM19.8 4.2 18.4 2.8l-5 5 1.4 1.4 5-5zM19 13.5c-1.2 0-2.3.5-3.1 1.3L9.3 21H3v-6.9L6.9 10.2 5.5 8.8 2 12.3V23h8.1l7.4-7.4c.4-.4 1-.6 1.6-.6 1.2 0 2.2 1 2.2 2.2S20.3 19 19 19h-2.2v2H19c2.3 0 4.2-1.9 4.2-4.2S21.3 13.5 19 13.5z"/></svg>
+          随机播放一集</button>
+      </div>
+    </div>
+    <div class="chips" id="seasonChips" style="display:none"></div>
+    <div class="chips rng" id="rangeChips" style="display:none"></div>
+    <div id="epBox"></div>
+  </div>
+</div>
+
+<!-- Mini player -->
+<div id="mini" onclick="miniClick()">
+  <div class="in">
+    <div class="cov" id="miniCov"><span class="ph animation" id="miniPh"><span>▶</span></span>
+      <img id="miniCover" alt="" onerror="this.style.display='none'"></div>
+    <div class="tt"><div class="a" id="miniTitle"></div><div class="b" id="miniSub"></div></div>
+    <button class="mb" onclick="event.stopPropagation();togglePause()" id="miniPP"><svg viewBox="0 0 24 24"><path d="M6 19h4V5H6zm8-14v14h4V5z"/></svg></button>
+    <button class="mb" onclick="event.stopPropagation();cmd('NEXT')"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6z"/></svg></button>
+  </div>
+</div>
+
+<!-- P19: 播放列表抽屉 -->
+<div id="plist" style="display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5)" onclick="closePlist()">
+  <div style="position:absolute;left:0;right:0;bottom:0;background:#141922;border-radius:14px 14px 0 0;max-height:62vh;display:flex;flex-direction:column" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px">
+      <span style="font-size:14px;font-weight:600" id="plistTitle">播放列表</span>
+      <button class="cbtn2" style="flex:none;width:auto;padding:0 14px" onclick="closePlist()">关闭</button>
+    </div>
+    <div id="plistBody" style="overflow-y:auto;padding:0 8px 14px"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div class="modal" id="pairModal">
+  <div class="box">
+    <div class="tip">在电视上查看 6 位配对码，输入后即可控制客厅电视（5 分钟内有效）</div>
+    <input id="codeInput" inputmode="numeric" maxlength="6" placeholder="______">
+    <div class="err" id="pairErr"></div>
+    <div class="btnrow"><button class="cbtn pri" style="width:100%" onclick="doPair()">配 对</button></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let token = localStorage.getItem("xk_token") || "";
+let clientId = localStorage.getItem("xk_client") || "";
+let tvOnline = false, lastState = null, seeking = false, famCache = null;
+let view = "home", detailPushed = false, homeScrollY = 0;
+let curDetail = null, curSeason = null, curRange = 0;
+const RANGE = 30;
+
+function fmt(ms){if(!ms||ms<0)ms=0;const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function seasonTxt(n){const c=["","一","二","三","四","五","六","七","八","九","十"];return "第"+(n<=10?c[n]:n)+"季"}
+
+async function api(path, opts){
+  const o = Object.assign({headers:{}}, opts||{});
+  if(token) o.headers["Authorization"] = "Bearer " + token;
+  o.headers["Content-Type"] = "application/json";
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 6000);
+  o.signal = ctl.signal;
+  let r;
+  try {
+    r = await fetch(path, o);
+  } finally { clearTimeout(timer); }
+  if(r.status === 401 || r.status === 403){
+    localStorage.removeItem("xk_token"); localStorage.removeItem("xk_client");
+    token = ""; clientId = "";
+    const perr = $("pairErr"); if(perr) perr.textContent = "遥控授权已失效，请重新扫码";
+    showPair(); throw new Error("unauthorized");
+  }
+  if(!r.ok){
+    let message = "请求失败，请稍后重试";
+    try { const data = await r.json(); if(data.error) message = data.error; } catch(e) {}
+    throw new Error(message);
+  }
+  return r.json();
+}
+
+let toastTimer = null;
+function toast(msg, ms){
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.style.display="none", ms||2600);
+}
+
+function showPair(){ if(!token) $("pairModal").style.display = "flex"; }
+
+function saveToken(tok, cid){
+  token = tok; clientId = cid;
+  try { localStorage.setItem("xk_token", tok); localStorage.setItem("xk_client", cid); } catch(e) {}
+  document.cookie = "xk_client=" + cid + "; path=/; max-age=31536000";
+}
+function readCookie(name){
+  const mm = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+  return mm ? mm[1] : "";
+}
+function pairXhr(code, cb){
+  const x = new XMLHttpRequest();
+  x.open("POST", "/api/tv/pair", true);
+  x.timeout = 8000;
+  x.setRequestHeader("Content-Type", "application/json");
+  x.onreadystatechange = () => {
+    if(x.readyState !== 4) return;
+    if(x.status === 200){
+      try { const d = JSON.parse(x.responseText); cb(null, d); }
+      catch(e){ cb("响应异常"); }
+    } else if(x.status === 403){ cb("配对码不对或已过期"); }
+    else { cb("网络错误 HTTP" + x.status); }
+  };
+  x.ontimeout = () => cb("请求超时");
+  x.onerror = () => cb("网络请求失败");
+  x.send(JSON.stringify({code: code}));
+}
+async function doPair(){
+  const code = $("codeInput").value.trim();
+  if(!/^\d{6}$/.test(code)){ $("pairErr").textContent = "请输入 6 位数字"; return; }
+  $("pairErr").textContent = "配对中…";
+  pairXhr(code, (err, d) => {
+    if(err){ $("pairErr").textContent = err; return; }
+    saveToken(d.token, d.client_id);
+    $("pairModal").style.display = "none"; $("pairErr").textContent = "";
+    pollOnce(); loadLibrary();
+  });
+}
+
+let powerBusy = false;
+async function cmd(type, extra){
+  if(type === "TV_POWER" && powerBusy) return false;
+  if(type === "TV_POWER"){ powerBusy = true; $("btnPower").disabled = true; }
+  if(!tvOnline && type !== "TV_POWER"){ toast("客厅电视离线，暂时无法控制"); return false; }
+  try{
+    const requestId = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(36).slice(2);
+    const result = await api("/api/tv/command", {method:"POST",
+      body: JSON.stringify(Object.assign({type, request_id: requestId}, extra||{}))});
+    if(type !== "TV_POWER"){
+      const deadline = Date.now() + 12000;
+      while(Date.now() < deadline){
+        const ack = await api("/api/tv/command/result?request_id=" + encodeURIComponent(result.request_id));
+        if(ack.status === "executed") return true;
+        if(ack.status !== "pending") throw new Error("电视未完成操作（" + ack.status + "），请确认电视状态");
+        await new Promise(resolve => setTimeout(resolve, 400));
+      }
+      throw new Error("未收到电视执行回执，请确认电视状态");
+    }
+    return true;
+  }catch(e){ toast(e.message === "unauthorized" ? "请重新配对电视" : e.message || "发送失败，请稍后重试"); return false; }
+  finally { if(type === "TV_POWER"){ powerBusy = false; $("btnPower").disabled = false; } }
+}
+function togglePause(){ if(lastState && lastState.state==="PLAYING") cmd("PAUSE"); else cmd("RESUME"); }
+
+/* ---------- P19: 播放方式 + 播放列表 ---------- */
+function toggleMode(){
+  const cur = (lastState && lastState.play_mode === "RANDOM") ? "RANDOM" : "SEQ";
+  const next = cur === "RANDOM" ? "SEQ" : "RANDOM";
+  cmd("SET_PLAY_MODE", {mode: next});
+  // 显示状态以电视回传为准。
+}
+function renderMode(mode){
+  const rnd = mode === "RANDOM";
+  $("modeIconRnd").style.display = rnd ? "" : "none";
+  $("modeIconSeq").style.display = rnd ? "none" : "";
+  $("modeTxt").textContent = rnd ? "随机" : "顺序";
+  $("btnMode").classList.toggle("on", rnd);
+}
+function openPlist(){
+  if(!lastState || !lastState.media_id){ toast("当前没有播放内容"); return; }
+  $("plist").style.display = "block";
+  $("plistTitle").textContent = "播放列表 · " + (lastState.title || "");
+  $("plistBody").innerHTML = '<div style="padding:20px;text-align:center;color:#8496ad;font-size:13px">加载中…</div>';
+  const selected = lastState.media_id;
+  const body = $("plistBody");
+  body.mediaId = selected;
+  api("/api/library/detail?id=" + encodeURIComponent(selected)).then(d => {
+    if(body.mediaId !== selected) return;
+    const eps = d.episodes || [];
+    const cur = lastState ? (lastState.episode || 0) : 0;
+    $("plistBody").innerHTML = eps.map((e, pos) => {
+      const n = (e.index != null ? e.index : pos + 1);   // SERIES index 本来就是 1 起始
+      const on = n === cur;
+      return '<button class="plitem' + (on ? ' on' : '') + '" onclick="playListEp(this, ' + n + ')">' +
+             (on ? '<span class="plnow">▶ </span>' : '') +
+             esc(e.display_title || e.title || ('第' + n + '集')) + '</button>';
+    }).join("") || '<div style="padding:20px;text-align:center;color:#8496ad">没有集数信息</div>';
+  }).catch(() => { if(body.mediaId !== selected) return; $("plistBody").innerHTML = '<div style="padding:20px;text-align:center;color:#8496ad">加载失败</div>'; });
+}
+async function playListEp(btn, n){   // P19: 独立命名 — 页面底部另有详情页的 playEp, 同名会互相覆盖导致抽屉点选失效
+  if(!lastState || !lastState.media_id) return;
+  if($("plistBody").mediaId !== lastState.media_id){ openPlist(); toast("播放内容已变化，请重新选集"); return; }
+  if(!await cmd("PLAY", {media_id: lastState.media_id, episode: n, start_mode: "SPECIFIC_EPISODE"})) return;
+  // 不关闭抽屉: 保持列表可见, 高亮立即跟随点选 (真实状态由轮询纠正)
+  const items = document.querySelectorAll("#plistBody .plitem");
+  items.forEach(b => {
+    b.classList.remove("on");
+    const s = b.querySelector(".plnow");
+    if(s) s.remove();
+  });
+  btn.classList.add("on");
+  const now = document.createElement("span");
+  now.className = "plnow";
+  now.textContent = "▶ ";
+  btn.prepend(now);
+}
+function closePlist(){ $("plist").style.display = "none"; }
+function toggleMute(){ cmd("SET_MUTE", {muted: !(lastState && lastState.muted)}); }
+
+/* ---------- 封面: media_id/folder → family 统一映射; 失败 → 设计占位 (禁止 ❓) ---------- */
+function famOf(mediaId){
+  if(!famCache || !famCache.families) return null;
+  // P19: 电视快照的 media_id 是季显示标题, 除 id 外也要按标题匹配 (否则封面/画面按钮全部失效)
+  for(const f of famCache.families){
+    if(f.family_id === mediaId || f.display_title === mediaId || f.canonical_title === mediaId) return f;
+    for(const s of f.seasons||[])
+      if(s.media_id === mediaId || s.display_title === mediaId || s.folder === mediaId) return f;
+  }
+  return null;
+}
+function catCls(c){ return c==="songs"?"songs":(c==="book"?"book":(c==="audio"?"audio":"animation")); }
+function catGlyph(c){ return c==="songs"?"♪":(c==="book"?"书":(c==="audio"?"♪":"▶")); }
+function setCover(imgId, phId, phCls, key){
+  const img = $(imgId), ph = $(phId);
+  ph.className = "ph " + phCls;
+  img.style.display = "";
+  if(!key){ img.style.display = "none"; return; }
+  const url = "/api/cover/" + encodeURIComponent(key) + "?w=240";
+  if(img.getAttribute("src") === url) return;
+  img.onerror = () => { img.style.display = "none"; };
+  img.src = url;
+}
+
+/* ---------- 状态渲染 (SOURCE OF TRUTH = TV PLAYER) ---------- */
+function setTvOnline(on){
+  if(tvOnline === on) return;
+  tvOnline = on;
+  $("tvDot").className = "dot" + (on ? " on" : "");
+  $("tvStatus").textContent = on ? "客厅电视在线" : "客厅电视离线";
+  ["btnPrev","btnPause","btnNext","seek","vol","btnVideo","btnMode","btnPlist"].forEach(id => { const e=$(id); if(e) e.disabled = !on; });
+  document.querySelectorAll("#npBody button").forEach(el => { if(el.id !== "btnPower") el.disabled = !on; });
+  ["btnMute","btnStop"].forEach(id => { const el=$(id); if(el) el.style.opacity = on ? "" : ".35"; });
+  if(!on){ renderState(null); }
+}
+let onlineStreak = 0, offlineStreak = 0, polling = false;
+async function pollOnce(){
+  if(polling) return;
+  polling = true;
+  try{
+    const st = await api("/api/tv/status");
+    const on = !!st.online;
+    onlineStreak = on ? onlineStreak+1 : 0;
+    offlineStreak = on ? 0 : offlineStreak+1;
+    setTvOnline(onlineStreak > 0 || offlineStreak < 2);
+    if(tvOnline) renderState(st.state);
+  }catch(e){ offlineStreak++; if(offlineStreak >= 2) setTvOnline(false); }
+  finally { polling = false; }
+}
+
+function renderState(st){
+  lastState = st;
+  renderNp(st);
+  renderMini(st);
+  if(view === "detail") markPlayingEpisode(st);
+}
+function renderNp(st){
+  const idle = $("npIdle"), body = $("npBody");
+  if(!tvOnline){
+    idle.style.display = "flex"; body.style.display = "none";
+    $("idleT1").textContent = "客厅电视离线";
+    $("idleT1").style.color = "var(--danger)";
+    return;
+  }
+  $("idleT1").style.color = "";
+  if(!st || !st.media_id){
+    idle.style.display = "flex"; body.style.display = "none";
+    $("idleT1").textContent = "客厅电视在线";
+    return;
+  }
+  idle.style.display = "none"; body.style.display = "";
+  const fam = famOf(st.media_id);
+  $("npTitle").textContent = fam ? fam.display_title : (st.title || "");
+  $("npSub").textContent = "第 " + st.episode + " 集";
+  setCover("npCover","npPh", catCls(fam ? fam.category : "animation"), st.media_id);
+  if(!seeking){
+    $("seek").value = st.duration_ms ? Math.round(st.position_ms*1000/st.duration_ms) : 0;
+    $("tPos").textContent = fmt(st.position_ms);
+    $("tDur").textContent = fmt(st.duration_ms);
+  }
+  $("ppTxt").textContent = st.state === "PLAYING" ? "暂停" : "继续";
+  renderMode(st.play_mode || "SEQ");   // P19: 播放方式图标跟随电视端状态
+  $("btnVideo").style.display = st.media_id ? "" : "none";   // P19: 有播放就给"画面"键 (黑屏+声音时一键拉回)
+  $("ppIcon").innerHTML = st.state === "PLAYING"
+    ? '<path d="M6 19h4V5H6zm8-14v14h4V5z"/>' : '<path d="M8 5v14l11-7z"/>';
+  $("muteTxt").textContent = st.muted ? "已静音" : "静音";
+  if(!volDragging){
+    const v = Math.round((st.volume == null ? 1 : st.volume) * 100);
+    $("vol").value = v;
+    $("volPct").textContent = v + "%";
+  }
+  $("muteIcon").innerHTML = st.muted
+    ? '<path d="M16.5 12A4.5 4.5 0 0 0 14 8v2.2l2.5 2.5zM19 12a7 7 0 0 1-1 3.6l1.5 1.5A9 9 0 0 0 21 12a9 9 0 0 0-7-8.8v2.1A7 7 0 0 1 19 12zM4.3 3L3 4.3 7.7 9H3v6h4l5 5v-6.7l4.3 4.3a7 7 0 0 1-2.3 1.3v2.1a9 9 0 0 0 4-2.3l1.7 1.7 1.3-1.3zM4 3l16 16-1.3 1.3L2.7 4.3z"/>'
+    : '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v2.2l2.5 2.5zM19 12a7 7 0 0 1-1 3.6l1.5 1.5A9 9 0 0 0 21 12a9 9 0 0 0-7-8.8v2.1A7 7 0 0 1 19 12z"/>';
+}
+function renderMini(st){
+  const mini = $("mini");
+  const show = !!(st && st.media_id && (view === "detail" || window.scrollY > 480));
+  mini.style.display = show ? "block" : "none";
+  if(!show) return;
+  const fam = famOf(st.media_id);
+  $("miniTitle").textContent = fam ? fam.display_title : (st.title||"");
+  $("miniSub").textContent = "第 " + st.episode + " 集 · " + fmt(st.position_ms) + " / " + fmt(st.duration_ms);
+  setCover("miniCover","miniPh", catCls(fam?fam.category:"animation"), st.media_id);
+  $("miniPP").innerHTML = st.state === "PLAYING"
+    ? '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6zm8-14v14h4V5z"/></svg>'
+    : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+}
+function miniClick(){
+  if(view === "detail"){ goHome(); }
+  setTimeout(() => window.scrollTo({top: 0, behavior: "smooth"}), 60);
+}
+
+/* ---------- HOME 渲染 ---------- */
+async function loadLibrary(){
+  try{
+    const lib = await api("/api/library");
+    famCache = lib;
+    renderHome(lib);
+  }catch(e){}
+}
+function renderHome(lib){
+  const cw = lib.continue_watching || [];
+  $("sec_cw").style.display = cw.length ? "" : "none";
+  const cl = $("cwList"); cl.innerHTML = "";
+  cw.slice(0,8).forEach(c => cl.appendChild(cwCard(c)));
+  ["animation","songs","book"].forEach(cat => {
+    const list = (lib.families||[]).filter(f => f.category === cat);
+    $("sec_"+cat).style.display = list.length ? "" : "none";
+    const row = $("cat_"+cat); row.innerHTML = "";
+    list.forEach(f => row.appendChild(famCard(f)));
+  });
+  if(view === "home") renderNp(lastState);
+}
+function famCard(f){
+  const d = document.createElement("div"); d.className = "fcard";
+  const cov = document.createElement("div"); cov.className = "cov";
+  cov.innerHTML = '<span class="ph '+catCls(f.category)+'"><span>'+catGlyph(f.category)+'</span></span>';
+  const img = document.createElement("img");
+  img.loading = "lazy"; img.alt = "";
+  img.onerror = () => img.remove();
+  img.src = "/api/cover/" + encodeURIComponent(f.family_id) + "?w=240";
+  cov.appendChild(img);
+  d.appendChild(cov);
+  const t = document.createElement("div"); t.className = "t"; t.textContent = f.display_title; d.appendChild(t);
+  const s = document.createElement("div"); s.className = "s";
+  s.textContent = f.seasons.length > 1 ? f.seasons.length + " 季 · 共" + f.episode_count_total + "集"
+    : "共 " + f.episode_count_total + (f.category === "book" ? " 页" : " 集");
+  d.appendChild(s);
+  d.onclick = () => openDetail(f.family_id);
+  return d;
+}
+function cwCard(c){
+  const d = document.createElement("div"); d.className = "fcard cw";
+  const cov = document.createElement("div"); cov.className = "cov";
+  cov.innerHTML = '<span class="ph '+catCls(c.category)+'"><span>'+catGlyph(c.category)+'</span></span>';
+  const img = document.createElement("img");
+  img.loading = "lazy"; img.alt = "";
+  img.onerror = () => img.remove();
+  img.src = "/api/cover/" + encodeURIComponent(c.season_media_id || c.family_id) + "?w=240";
+  cov.appendChild(img);
+  const pct = c.duration_ms ? Math.min(100, Math.round(c.position_ms*100/c.duration_ms)) : 0;
+  const bar = document.createElement("div"); bar.className = "bar";
+  bar.innerHTML = "<i style='width:"+pct+"%'></i>"; cov.appendChild(bar);
+  const ep = document.createElement("div"); ep.className = "ep"; ep.textContent = "第 "+c.episode_index+" 集"; cov.appendChild(ep);
+  d.appendChild(cov);
+  const t = document.createElement("div"); t.className = "t"; t.textContent = c.display_title; d.appendChild(t);
+  const s = document.createElement("div"); s.className = "s";
+  s.textContent = fmt(c.position_ms) + " / " + fmt(c.duration_ms); d.appendChild(s);
+  d.onclick = () => cmd("PLAY", {media_id: c.folder || c.season_media_id, start_mode: "RESUME"});
+  return d;
+}
+function scrollToCat(id){
+  const el = $(id);
+  if(el) el.closest(".sec").scrollIntoView({behavior:"smooth"});
+}
+
+/* ---------- DETAIL (独立视图 + history) ---------- */
+async function openDetail(fid, push){
+  try{
+    const d = await api("/api/library/detail?id=" + encodeURIComponent(fid));
+    if(push !== false && !(history.state && history.state.view === "detail")){
+      history.pushState({view:"detail", fid:fid}, "", "/remote?detail=" + encodeURIComponent(fid));
+      detailPushed = true;
+    }
+    homeScrollY = window.scrollY;
+    curDetail = d; curSeason = d.season; curRange = 0;
+    view = "detail";
+    $("homeView").style.display = "none";
+    $("detailView").style.display = "block";
+    renderDetail();
+    renderMini(lastState);
+    window.scrollTo(0, 0);
+  }catch(e){ toast("加载失败，请稍后重试"); }
+}
+function goHome(){
+  if(detailPushed){ history.back(); return; }
+  showHomeView();
+  window.scrollTo({top: homeScrollY || 0});
+}
+function showHomeView(){
+  view = "home";
+  $("detailView").style.display = "none";
+  $("homeView").style.display = "block";
+  renderNp(lastState);
+  renderMini(lastState);
+}
+window.addEventListener("popstate", (e) => {
+  if(e.state && e.state.view === "detail"){ openDetail(e.state.fid, false); }
+  else showHomeView();
+});
+
+function seasonChipTxt(s){
+  let b = s.season ? seasonTxt(s.season) : "正片";
+  const ed = (s.edition && s.edition !== "null") ? s.edition : "";
+  const lang = (s.language && s.language !== "null") ? s.language : "";
+  if(ed) b += " · " + ed; else if(lang) b += " · " + lang;
+  return b;
+}
+function renderDetail(){
+  const fam = curDetail.family, season = curSeason;
+  $("dTitle").textContent = fam.display_title;
+  $("dName").textContent = fam.display_title;
+  $("dMeta").textContent = (season.season ? seasonTxt(season.season) + " · " : "")
+    + ((season.edition && season.edition !== "null") ? season.edition + " · " : "")
+    + "共 " + season.episode_count + " 集";
+  setCover("dCover","dPh", catCls(fam.category), fam.family_id);
+  const prog = season.progress;
+  const rtxt = $("dResumeTxt");
+  if(prog && prog.position_ms > 8000) rtxt.textContent = "继续第 " + prog.episode_index + " 集 · " + fmt(prog.position_ms);
+  else rtxt.textContent = fam.category === "book" ? "打开绘本" : "播放第 1 集";
+  $("dRandom").style.display = fam.category === "book" ? "none" : "flex";
+  const seasons = fam.seasons || [];
+  const sc = $("seasonChips");
+  if(seasons.length > 1){
+    sc.style.display = "flex"; sc.innerHTML = "";
+    seasons.forEach(s => {
+      const c = document.createElement("button");
+      c.className = "chip" + (s.folder === season.folder ? " on" : "");
+      c.textContent = seasonChipTxt(s);
+      c.onclick = () => switchSeason(s.folder);
+      sc.appendChild(c);
+    });
+  } else sc.style.display = "none";
+  renderEpisodes();
+}
+async function switchSeason(mid){
+  try{
+    const d = await api("/api/library/detail?id=" + encodeURIComponent(mid));
+    curDetail = d; curSeason = d.season; curRange = 0;
+    renderDetail();
+  }catch(e){ toast("加载失败"); }
+}
+function seasonIsPlaying(st){
+  return !!(st && curSeason && [curSeason.media_id, curSeason.folder, curSeason.display_title].includes(st.media_id));
+}
+function markPlayingEpisode(st){
+  if(!curDetail) return;
+  const playingMid = st && st.media_id;
+  document.querySelectorAll("#epBox .playing").forEach(el => el.classList.remove("playing"));
+  document.querySelectorAll("#epBox .st").forEach(el => { if(el.dataset.playing) { el.textContent = ""; el.dataset.playing=""; } });
+  if(!playingMid || !seasonIsPlaying(st)) return;
+  const ep = st.episode;
+  document.querySelectorAll("#epBox .cell, #epBox .erow").forEach(el => {
+    const idx = parseInt(el.dataset.idx, 10);
+    if(idx === ep){
+      el.classList.add("playing");
+      const stEl = el.querySelector(".st");
+      if(stEl){ stEl.textContent = "正在播放"; stEl.dataset.playing = "1"; }
+    }
+  });
+}
+function renderEpisodes(){
+  const eps = curDetail.episodes || [];
+  const box = $("epBox"); box.innerHTML = "";
+  const named = eps.filter(e => e.display_title && !/^(?:第\s*\d+\s*集|S\d+E\d+)$/i.test(e.display_title)).length;
+  const listMode = eps.length > 0 && named >= Math.max(3, eps.length * 0.5);
+  const st = lastState || {};
+  const playingEp = seasonIsPlaying(st) ? st.episode : 0;
+  const progEp = (curSeason.progress && curSeason.progress.episode_index) || 0;
+  const rc = $("rangeChips");
+  if(eps.length > RANGE){
+    rc.style.display = "flex"; rc.innerHTML = "";
+    const ranges = Math.ceil(eps.length / RANGE);
+    if(!curRange && playingEp) curRange = Math.floor((playingEp-1)/RANGE);
+    for(let r = 0; r < ranges; r++){
+      const c = document.createElement("button");
+      c.className = "chip" + (r === curRange ? " on" : "");
+      c.textContent = (r*RANGE+1) + "-" + Math.min((r+1)*RANGE, eps.length);
+      c.onclick = () => { curRange = r; renderEpisodes(); };
+      rc.appendChild(c);
+    }
+  } else rc.style.display = "none";
+  const slice = eps.slice(curRange*RANGE, (curRange+1)*RANGE);
+  if(listMode){
+    const list = document.createElement("div"); list.className = "eplist";
+    slice.forEach(e => {
+      const row = document.createElement("div");
+      row.className = "erow" + (e.index === playingEp ? " playing" : "");
+      row.dataset.idx = e.index;
+      row.innerHTML = '<div class="num">'+String(e.index).padStart(2,"0")+'</div>'
+        + '<div class="ttl">'+ esc(e.display_title || ("第 "+e.index+" 集")) +'</div>';
+      const go = document.createElement("div"); go.className = "go";
+      go.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+      row.appendChild(go);
+      row.onclick = () => playEp(e.index);
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+  } else {
+    const grid = document.createElement("div"); grid.className = "grid";
+    slice.forEach(e => {
+      const cell = document.createElement("div");
+      cell.className = "cell" + (e.index === playingEp ? " playing" : "") + (e.index < progEp ? " watched" : "");
+      cell.dataset.idx = e.index;
+      cell.innerHTML = '<div class="n">'+String(e.index).padStart(2,"0")+'</div>'
+        + '<div class="st">'+(e.index === playingEp ? "正在播放" : (e.index < progEp ? "已看" : ""))+'</div>';
+      cell.onclick = () => playEp(e.index);
+      grid.appendChild(cell);
+    });
+    box.appendChild(grid);
+  }
+  markPlayingEpisode(lastState);
+}
+async function playEp(i){
+  if(await cmd("PLAY", {media_id: curSeason.folder || curSeason.media_id, episode: i, start_mode: "SPECIFIC_EPISODE", season: curSeason.season})) toast("已发送到电视 · 第 " + i + " 集");
+}
+async function playRandom(){
+  if(!curSeason || curDetail.family.category === "book"){ toast("绘本不支持随机播放"); return; }
+  if(await cmd("PLAY", {media_id: curSeason.folder || curSeason.media_id, start_mode: "RANDOM"})) toast("已发送到电视 · 随机一集");
+}
+function playCurrent(){
+  const prog = curSeason.progress;
+  if(prog && prog.position_ms > 8000) cmd("PLAY", {media_id: curSeason.folder || curSeason.media_id, start_mode: "RESUME"});
+  else cmd("PLAY", {media_id: curSeason.folder || curSeason.media_id, episode: 1, start_mode: "SPECIFIC_EPISODE"});
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+window.addEventListener("scroll", () => { if(view === "home") renderMini(lastState); }, {passive: true});
+
+/* ---------- P8/P9: 恢复可见 → 重新同步 ---------- */
+function restoreSession(){ pollOnce(); if(!famCache) loadLibrary(); }
+document.addEventListener("visibilitychange", () => {
+  if(!document.hidden) setTimeout(restoreSession, 200);
+});
+window.addEventListener("pageshow", (e) => { if(e.persisted) setTimeout(restoreSession, 200); });
+window.addEventListener("focus", () => setTimeout(restoreSession, 300));
+
+/* ---------- P12: 微信浮窗一次性提示 ---------- */
+function maybeWechatTip(){
+  const ua = navigator.userAgent || "";
+  if(!/MicroMessenger/i.test(ua) || localStorage.getItem("wechat_float_tip_shown")) return;
+  localStorage.setItem("wechat_float_tip_shown", "1");
+  setTimeout(() => toast("可点右上角 ··· → 浮窗，随时回来控制电视", 5000), 1200);
+}
+
+/* ---------- volume: 拖动结束才发送; 静音时拖大自动解除静音; 拖到 0 = 静音 ---------- */
+let volDragging = false;
+$("vol").addEventListener("input", () => {
+  volDragging = true;
+  $("volPct").textContent = $("vol").value + "%";
+});
+$("vol").addEventListener("change", () => {
+  volDragging = false;
+  const v = $("vol").value / 100;
+  if(v <= 0.02){ cmd("SET_MUTE", {muted: true}); return; }
+  cmd("SET_VOLUME", {volume: v});
+});
+
+/* ---------- seek ---------- */
+$("seek").addEventListener("input", () => { seeking = true;
+  $("tPos").textContent = fmt(($("seek").value/1000) * (lastState ? lastState.duration_ms : 0)); });
+$("seek").addEventListener("change", () => {
+  seeking = false;
+  if(lastState && lastState.duration_ms)
+    cmd("SEEK", {position_ms: Math.round(($("seek").value/1000) * lastState.duration_ms)});
+});
+
+/* ---------- boot: 自动配对 (P6) ---------- */
+(async function boot(){
+  const q = new URLSearchParams(location.search);
+  const pairCode = q.get("code");
+  const detailFid = q.get("detail");
+  const rangeParam = parseInt(q.get("r") || "0", 10);
+  if(pairCode && /^\d{6}$/.test(pairCode)){   // 扫码 = 明确的重新配对手势 (旧 token 会被新 token 覆盖)
+    await new Promise((resolve) => {
+      pairXhr(pairCode, (err, d) => {
+        if(!err && d && d.token) saveToken(d.token, d.client_id);
+        resolve();
+      });
+    });
+    history.replaceState(null, "", "/remote");
+  }
+  if(q.get("debug")){
+    setTimeout(() => {
+      let widest = "", w = 0;
+      document.querySelectorAll("body *").forEach(el => {
+        const r = el.getBoundingClientRect();
+        if(r.right > w){ w = r.right; widest = el.tagName + "." + (el.className||""); }
+      });
+      const dbg = document.createElement("div");
+      dbg.style.cssText = "position:fixed;top:0;left:0;z-index:99;background:#a00;color:#fff;font-size:14px;padding:4px";
+      dbg.textContent = "doc=" + document.documentElement.scrollWidth + " inner=" + window.innerWidth
+        + " widest=" + widest + "@" + Math.round(w);
+      document.body.appendChild(dbg);
+    }, 300);
+  } else if(!token && !q.get("nopair")) setTimeout(showPair, 600);   // nopair: 截图/调试
+  pollOnce(); loadLibrary();
+  maybeWechatTip();
+  if(detailFid){ openDetail(detailFid, false).then(() => { if(rangeParam > 0){ curRange = rangeParam - 1; renderEpisodes(); } }); }
+  setInterval(pollOnce, 1500);
+  setInterval(loadLibrary, 30000);
+})();
+</script>
+</body>
+</html>

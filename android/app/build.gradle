@@ -1,0 +1,29 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+
+android {
+    namespace 'org.kidsmediatv.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'org.kidsmediatv.app'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0-preview'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
