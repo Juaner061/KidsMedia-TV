@@ -277,8 +277,7 @@ def _rescan_if_changed():
 
 
 # ---- P0-11: 匹配层已迁移至 media_matcher.py (分层 + 结构化标题 + 拼音模糊 + margin) ----
-import media_matcher as mm
-import remote_hub
+from media import media_matcher as mm, remote_hub
 
 _CATALOG = []
 

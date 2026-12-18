@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KidsMedia TV 安装图解</title>
+<style>
+:root {color-scheme:light;--ink:#172b3d;--muted:#475e71;--paper:#fff;--edge:#d1dde7;--blue:#0b567d}
+* {box-sizing:border-box}
+body {margin:0;background:#eef3f7;color:var(--ink);font-family:"Microsoft YaHei",system-ui,sans-serif;line-height:1.65}
+main {max-width:960px;margin:auto;padding:34px 22px 58px}
+header {padding:30px 34px;background:#163e59;color:white;border-radius:20px}
+h1 {font-size:clamp(26px,4.6vw,44px);line-height:1.14;margin:0 0 12px}
+h2 {font-size:1.42em;margin:0 0 9px;color:var(--blue)}
+p {margin:.48em 0}
+section {background:var(--paper);border:1px solid var(--edge);border-radius:16px;padding:24px 28px;margin-top:18px}
+.layout {display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center}
+.panel {padding:14px;border-radius:12px;background:#eaf1f6;border:1px solid #c5d5e2}
+.screen {background:#142b39;color:#eefbff;border-radius:8px;padding:14px;overflow-wrap:anywhere}
+.screen div {margin:4px 0}
+.action {display:inline-block;padding:3px 10px;background:#d1edf9;color:#104562;border-radius:6px;font-weight:700}
+.tag {font-size:.88em;color:var(--muted);margin-top:7px}
+ol,ul {padding-left:1.4em;margin:.35em 0}
+li+li {margin-top:6px}
+code {font:inherit;background:#e5eff6;padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+.screen code {background:#28485b}
+.seq {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seq span {background:white;border:1px solid #b5c8d8;border-radius:8px;padding:5px 9px}
+aside {padding:12px 16px;background:#fff5d8;border-left:4px solid #bd8617}
+@media(max-width:730px){.layout{grid-template-columns:1fr;gap:12px}header,section{padding:18px}}
+@media print{body{background:white}main{padding:0}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>KidsMedia TV 安装图解</h1><p>Windows 10/11 x64、可从 U 盘安装 APK 的 Android 电视，以及同一家庭网络里的手机。</p></header>
+
+<section class="layout">
+<div><h2>1. 在电脑启动</h2>
+<ol>
+<li>先把 ZIP 全部解压到一个固定文件夹。把自己的影片放入 <code>media_library</code>。</li>
+<li>双击 <code>1-启动.cmd</code>。看到「KidsMedia TV 已启动」后，保留窗口。</li>
+<li>电视连不上时，先确认电脑的家庭网络设为「专用」。双击 <code>2-允许家庭网络.cmd</code>，确认 Windows 管理员提示。</li>
+</ol></div>
+<div class="panel">
+<div class="screen"><strong>KidsMedia TV 已启动</strong><div>主机名　192.168.50.10</div><div>媒体端口　28090</div><div>媒体令牌　〈窗口里的实际值〉</div><div>编排端口　28310</div></div>
+<div class="tag">启动窗口示意。把实际地址、端口和令牌填到电视上。</div></div>
+</section>
+
+<section class="layout">
+<div><h2>2. 在电视用 U 盘安装</h2>
+<ol>
+<li>把 <code>KidsMedia-TV.apk</code> 复制到 U 盘，插到电视上。</li>
+<li>用电视的文件管理器打开 APK。系统有提示时，允许该文件管理器「安装未知应用」，然后确认安装。</li>
+<li>从电视应用列表打开 <strong>KidsMedia TV</strong>。这条安装路径无需打开开发者选项或调试模式。</li>
+</ol></div>
+<div class="panel"><div class="seq" aria-label="U 盘安装顺序"><span>U 盘</span><b aria-hidden="true">→</b><span>打开 APK</span><b aria-hidden="true">→</b><span>安装</span></div><div class="tag">不同电视的文件管理器和权限菜单名称可能不同。</div></div>
+</section>
+
+<section class="layout">
+<div><h2>3. 连接并播放</h2>
+<ol><li>打开电视的「设置 → 配置后端与语音」。</li>
+<li>填电脑窗口的主机名、媒体端口和媒体令牌，选择「保存并返回」。</li>
+<li>刷新媒体库。在「全部」里挑一个影片，测试播放与暂停。</li></ol></div>
+<div class="panel"><div class="screen"><strong>配置后端与语音</strong><div>主机名　〈电脑启动窗口〉</div><div>媒体端口　28090</div><div>媒体令牌　••••••••</div><div class="action">保存并返回</div></div><div class="tag">电视配置页示意。普通家庭网络保持 adb reverse 关闭。</div></div>
+</section>
+
+<section class="layout">
+<div><h2>4. 手机扫码遥控</h2>
+<ol><li>手机连上同一个家庭 Wi-Fi。</li><li>打开电视应用里的「手机遥控」，用手机相机扫电视上实时显示的二维码。</li><li>在手机网页点「暂停」和「继续」，确认电视状态同步。如果二维码过期，返回电视配对页重新打开。</li></ol></div>
+<div class="panel"><div class="seq"><span>电视配对页</span><b aria-hidden="true">→</b><span>手机相机</span><b aria-hidden="true">→</b><span>手机遥控网页</span></div><div class="tag">扫码后，等页面显示电视在线。</div></div>
+</section>
+
+<section class="layout">
+<div><h2>5. 可选开启「小酷小酷」</h2>
+<ol><li>在电脑双击 <code>3-下载语音模型.cmd</code>。首次需要联网下载模型。</li><li>下载结束后，停止并重新运行「1-启动」。电脑窗口会显示识别端口和令牌。</li><li>在电视设置中补填识别和编排的端口与令牌，勾选语音并授予麦克风权限。播放视频时说「小酷小酷，暂停」。</li></ol></div>
+<div class="panel"><div class="screen"><div>识别端口　28300</div><div>编排端口　28310</div><div>☑ 启用语音唤醒</div><div class="action">允许麦克风</div></div><div class="tag">语音片段发送到自己的电脑做识别。此套件默认使用本地规则。</div></div>
+</section>
+
+<section><h2>遇到问题</h2>
+<ul>
+<li><strong>连接失败</strong> 检查电脑窗口仍打开，主机名与端口和窗口一致，电视和手机没有接入访客 Wi-Fi。家庭网络使用 Windows「专用」配置。</li>
+<li><strong>电视无法打开 APK</strong> 检查厂商是否支持从 U 盘安装 Android 应用。已有不同签名的测试版时，系统可能拒绝直接升级；卸载旧测试版会清除它的本地设置。</li>
+<li><strong>需要重新分享</strong> 转发原始 ZIP。已运行的文件夹可能有家庭媒体和令牌。</li>
+</ul>
+<aside>只在家庭网络使用。可以按启动窗口中的 Enter 停止后端。安装完 APK 后，可以撤销电视文件管理器的「安装未知应用」权限。</aside>
+</section>
+</main>
+</body>
+</html>
