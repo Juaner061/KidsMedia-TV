@@ -38,6 +38,7 @@ public class BookPlayerActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
         pageView = new ImageView(this);
@@ -187,6 +188,12 @@ public class BookPlayerActivity extends Activity {
         if (core != null) core.onBookActivityDestroyed(this);
         super.onDestroy();
     }
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP
+                && AppCore.get(this).family.interceptVolumeUp(event)) return true;
+        return super.dispatchKeyEvent(event);
+    }
+
     @Override protected void onResume() { super.onResume(); AppCore.get(this).resumed(this); }
     @Override protected void onPause() {
         AppCore.get(this).paused(this);

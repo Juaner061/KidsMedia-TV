@@ -128,8 +128,8 @@ public final class NativeFeedbackProvider implements FeedbackProvider {
     }
 
     private boolean attachRoot() {
-        ensureViews();
         if (!overlayAllowed) return false;
+        ensureViews();
         if (root.getParent() == null) {
             try {
                 wm.addView(root, layoutParams());
@@ -170,22 +170,27 @@ public final class NativeFeedbackProvider implements FeedbackProvider {
         dismiss();
     }
 
-    private void setState(String text, boolean showBars, boolean dimmed) {
-        if (!attachRoot()) return;
+    private boolean setState(String text, boolean showBars, boolean dimmed) {
+        return setState(text, showBars, dimmed, Color.WHITE);
+    }
+
+    private boolean setState(String text, boolean showBars, boolean dimmed, int textColor) {
+        if (!attachRoot()) return false;
+        stateText.setTextColor(textColor);
         stateText.setText(text);
         chip.setVisibility(View.VISIBLE);
         if (bars != null) for (BarView b : bars) b.setVisibility(showBars ? View.VISIBLE : View.GONE);
         if (dim != null) dim.setVisibility(dimmed ? View.VISIBLE : View.GONE);
         armWatchdog();
+        return true;
     }
 
     // ---------------- FeedbackProvider ----------------
 
     @Override public void onWakeDetected() {
         ui.post(() -> {
-            if (!attachRoot()) return;
+            if (!setState("小酷 · 正在听…", true, true)) return;
             mode = "LISTENING";
-            setState("小酷 · 正在听…", true, true);
             android.util.Log.i(TAG, "[FEEDBACK_OVERLAY_SHOW] mode=LISTENING");
         });
     }
@@ -210,25 +215,23 @@ public final class NativeFeedbackProvider implements FeedbackProvider {
     @Override public void onProcessingStarted() {
         ui.post(() -> {
             if (!"LISTENING".equals(mode) && !"PROCESSING".equals(mode)) return;   // 无 wake 的处理不弹 UI
+            if (!setState("小酷 · 正在理解…", false, true)) return;
             mode = "PROCESSING";
-            setState("小酷 · 正在理解…", false, true);
             if (bars != null) for (BarView b : bars) b.setLevel(0.15f);
         });
     }
 
     @Override public void onIntentResolved(String intent, String displayText) {
         ui.post(() -> {
+            if (!setState(displayText, false, true)) return;
             mode = "RESULT";
-            setState(displayText, false, true);
-            armWatchdog();
         });
     }
 
     @Override public void onExecutionSuccess(String intent, String displayText) {
         ui.post(() -> {
+            if (!setState(displayText, false, true)) return;
             mode = "RESULT";
-            stateText.setTextColor(Color.WHITE);
-            setState(displayText, false, true);
             android.util.Log.i(TAG, "[FEEDBACK_RESULT] success intent=" + intent);
             ui.postDelayed(() -> {
                 // 成功闪现结束: 若控制器已切会话小标(SESSION)则保留, 否则整体淡出
@@ -239,24 +242,24 @@ public final class NativeFeedbackProvider implements FeedbackProvider {
 
     @Override public void onExecutionFailed(String reason) {
         ui.post(() -> {
-            mode = "ERROR";
             String text;
             if ("NOT_FOUND".equals(reason)) text = "没有找到这个内容";
             else if ("BACKEND_OFFLINE".equals(reason)) text = "小酷暂时连接不上";
             else if ("NOT_UNDERSTOOD".equals(reason)) text = "没听清，再说一次";
             else text = "这个我做不到啦";
-            stateText.setTextColor(0xFFFFD2A0);
-            setState(text, false, true);
-            stateText.setTextColor(Color.WHITE);
-            ui.postDelayed(() -> detachRoot(true), ERROR_HOLD_MS);
+            if (!setState(text, false, true, 0xFFFFD2A0)) {
+                android.util.Log.i(TAG, "[FEEDBACK_OVERLAY_SKIPPED] failure=" + reason);
+                return;
+            }
+            mode = "ERROR";
+            ui.postDelayed(() -> {
+                if ("ERROR".equals(mode)) detachRoot(true);
+            }, ERROR_HOLD_MS);
         });
     }
 
     private void sessionChip() {
-        mode = "SESSION";
-        dim.setVisibility(View.GONE);
-        setState("● 小酷", false, false);
-        armWatchdog();
+        if (setState("● 小酷", false, false)) mode = "SESSION";
     }
 
     @Override public void onSessionActive() {
@@ -265,12 +268,7 @@ public final class NativeFeedbackProvider implements FeedbackProvider {
 
     @Override public void showPairingCode(String code) {
         ui.post(() -> {
-            if (!attachRoot()) return;
-            mode = "PAIRING";
-            stateText.setTextColor(0xFFFFE08A);
-            setState("电视配对码: " + code, false, true);
-            stateText.setTextColor(Color.WHITE);
-            armWatchdog();   // 10s 后自动消失, 下个周期会再显示
+            if (setState("电视配对码: " + code, false, true, 0xFFFFE08A)) mode = "PAIRING";
         });
     }
 

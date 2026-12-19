@@ -4,6 +4,7 @@ import android.content.*;
 import android.media.AudioManager;
 import android.os.*;
 import android.util.Log;
+import android.view.KeyEvent;
 
 /** Local controls survive closing the phone page or losing the hub connection. */
 final class FamilyControls extends BroadcastReceiver {
@@ -12,6 +13,7 @@ final class FamilyControls extends BroadcastReceiver {
     private final AudioManager audio;
     private final SharedPreferences prefs;
     private volatile int limit;
+    private boolean blockedVolumeUp;
     private volatile long deadline;
     private final Runnable check = this::checkTimer;
 
@@ -37,6 +39,32 @@ final class FamilyControls extends BroadcastReceiver {
         prefs.edit().putInt("limit", percent).apply();
         enforce();
         return true;
+    }
+
+    /** Stop volume-up at the ceiling before Android receives keys delivered to our window. */
+    boolean interceptVolumeUp(KeyEvent event) {
+        if (event.getKeyCode() != KeyEvent.KEYCODE_VOLUME_UP) return false;
+        if (event.getAction() == KeyEvent.ACTION_UP) {
+            boolean blocked = blockedVolumeUp;
+            blockedVolumeUp = false;
+            return blocked;
+        }
+        if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
+        if (event.getRepeatCount() == 0) blockedVolumeUp = false;
+        if (blockedVolumeUp) return true;
+        if (limit == 0 || audio == null) return false;
+        try {
+            int stream = AudioManager.STREAM_MUSIC;
+            int cap = ceiling(audio.getStreamMaxVolume(stream));
+            if (audio.getStreamVolume(stream) < cap) return false;
+            blockedVolumeUp = true;
+            enforce();
+            Log.i("TVLOG", "[VOLUME_LIMIT] blocked volume-up at " + cap);
+            return true;
+        } catch (RuntimeException ex) {
+            Log.w("TVLOG", "Volume key limit unavailable", ex);
+            return false;
+        }
     }
 
     void enforce() {

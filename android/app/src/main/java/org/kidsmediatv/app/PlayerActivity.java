@@ -23,6 +23,7 @@ public class PlayerActivity extends Activity implements AppCore.VideoHost {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xFF000000);
         surface = new android.view.SurfaceView(this);
@@ -46,11 +47,16 @@ public class PlayerActivity extends Activity implements AppCore.VideoHost {
         controls.addView(progress, plp);
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBaselineAligned(false);
         row.addView(button("上一集", 0)); row.addView(button("快退 15 秒", 1));
         toggle = button("暂停", 2); row.addView(toggle);
         row.addView(button("快进 15 秒", 3)); row.addView(button("下一集", 4));
         row.addView(button("选集", 5)); row.addView(button("停止 / 返回", 6));
-        controls.addView(row);
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(-1, -2);
+        // Spacing belongs below the row. A child bottom margin with CENTER_VERTICAL
+        // shifts the button up into the row's clip, hiding its top edge.
+        rowParams.bottomMargin = 14;
+        controls.addView(row, rowParams);
         controls.addView(label("方向键选择 · 确认执行 · 返回收起控制栏，再按返回停止播放", 15));
         root.addView(controls, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
         setContentView(root);
@@ -75,7 +81,7 @@ public class PlayerActivity extends Activity implements AppCore.VideoHost {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xE6FFFFFF); bg.setCornerRadius(32); b.setBackground(bg);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.rightMargin = 12; lp.bottomMargin = 14; b.setLayoutParams(lp);
+        lp.rightMargin = 12; b.setLayoutParams(lp);
         b.setOnFocusChangeListener((v, f) -> {
             bg.setStroke(f ? 4 : 0, 0xFFFFBB36); bg.setColor(f ? 0xFFFFE567 : 0xE6FFFFFF);
         });
@@ -137,6 +143,8 @@ public class PlayerActivity extends Activity implements AppCore.VideoHost {
     }
     @Override protected void onResume() { super.onResume(); AppCore.get(this).resumed(this); AppCore.get(this).attachSurface(surface); }
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP
+                && AppCore.get(this).family.interceptVolumeUp(e)) return true;
         if (e.getAction() == KeyEvent.ACTION_DOWN && controls.getVisibility() == View.VISIBLE) armHide();
         return super.dispatchKeyEvent(e);
     }

@@ -186,7 +186,9 @@ def build_index():
             dirnames[:] = []  # 不再深入
             continue
         # 含>=2个媒体文件的目录 → 视为一个系列（取目录名）
-        if len(media_files) >= 2:
+        # The bundled animation demo is deliberately one video; keep its folder title and cover.
+        is_bundled_demo = rel_dir == "动画示例" and "cover.jpg" in filenames
+        if len(media_files) >= 2 or (len(media_files) == 1 and is_bundled_demo):
             name = os.path.basename(dirpath)
             eps = sorted(media_files, key=natural_key)
             items = []
@@ -505,7 +507,8 @@ def cover_file(fid):
 def validate_tv_command(cmd, client_id):
     """P18: 控制命令校验 + media_id→folder 富化 (手机只发 id, 不发路径)."""
     allowed = {"PLAY", "PAUSE", "RESUME", "STOP", "NEXT", "PREVIOUS", "SEEK", "SET_VOLUME", "SET_MUTE",
-               "SHOW_VIDEO", "SET_PLAY_MODE", "TV_POWER", "NAV", "LIBRARY_HOME", "SLEEP_TIMER", "VOLUME_LIMIT"}
+               "SHOW_VIDEO", "SET_PLAY_MODE", "TV_POWER", "NAV", "LIBRARY_HOME", "SLEEP_TIMER", "VOLUME_LIMIT",
+               "SET_VOLUME_STEP"}
     t = cmd.get("type")
     if t not in allowed:
         return None, "unknown type"
@@ -573,6 +576,11 @@ def validate_tv_command(cmd, client_id):
         if not isinstance(v, (int, float)) or isinstance(v, bool) or not 0 <= v <= 1:
             return None, "volume out of range"
         out["volume"] = round(float(v), 2)
+    elif t == "SET_VOLUME_STEP":
+        step = cmd.get("step")
+        if type(step) is not int or not 0 <= step <= 1000:
+            return None, "volume step out of range"
+        out["step"] = step
     elif t == "SET_MUTE":
         if not isinstance(cmd.get("muted"), bool):
             return None, "muted must be boolean"
@@ -809,7 +817,7 @@ class Handler(BaseHTTPRequestHandler):
                     body = buf.getvalue()
                     self.send_response(200)
                     self.send_header("Content-Type", "image/jpeg")
-                    self.send_header("Cache-Control", "max-age=86400")
+                    self.send_header("Cache-Control", "private, no-cache")
                     self.send_header("Content-Length", str(len(body)))
                     self.end_headers()
                     self.wfile.write(body)
@@ -820,7 +828,7 @@ class Handler(BaseHTTPRequestHandler):
                 ctype = "image/png" if cf.lower().endswith(".png") else "image/jpeg"
                 self.send_response(200)
                 self.send_header("Content-Type", ctype)
-                self.send_header("Cache-Control", "max-age=86400")
+                self.send_header("Cache-Control", "private, no-cache")
                 self.send_header("Content-Length", str(os.path.getsize(cf)))
                 self.end_headers()
                 with open(cf, "rb") as fimg:

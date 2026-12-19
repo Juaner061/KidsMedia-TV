@@ -58,11 +58,14 @@ public class MediaLibraryActivity extends Activity {
     private static final int INK = 0xFF142C50;
     private int browsePages = 1;
     private java.util.List<View> gridCards = new java.util.ArrayList<>(); // 当前页卡片, 供贴边翻页定位焦点
+    private final java.util.List<View> categoryTabs = new java.util.ArrayList<>();
+    private View activeCategoryTab;
     private int pendingEdgeCol = -1;           // >=0: 翻页后按列恢复焦点
     private boolean pendingEdgeLastRow = false; // true: 恢复到新页末行同列
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         buildUi();
         AppCore.get(this);            // 确保助手/反馈层已初始化
         AssistantService.start(this); // P11: 媒体库打开时语音助手必须在线 (引擎/收音/overlay)
@@ -131,8 +134,11 @@ public class MediaLibraryActivity extends Activity {
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView star = new ImageView(this);
+        star.setImageResource(R.drawable.park_star);
+        top.addView(star, new LinearLayout.LayoutParams(dp(98), dp(84)));
         TextView logo = new TextView(this);
-        logo.setText("KidsMedia TV");
+        logo.setText(" 小酷乐园");
         logo.setTextColor(Color.WHITE);
         logo.getPaint().setFakeBoldText(true);
         logo.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(32 * 2));
@@ -239,6 +245,24 @@ public class MediaLibraryActivity extends Activity {
     // ================= 首页渲染 =================
 
     private void renderHome(LibraryApi.Library lib, boolean fromCache) {
+        View focused = getCurrentFocus();
+        Object tag = focused == null ? null : focused.getTag();
+        String focusedCategory = tag instanceof String && ((String) tag).startsWith("tab:")
+                ? ((String) tag).substring(4) : null;
+        renderHome(lib, fromCache, focusedCategory);
+    }
+
+    private void selectBrowseCategory(String key) {
+        if (onDetail || data == null || key.equals(browseCategory)) return;
+        browseCategory = key;
+        browsePage = 0;
+        pendingFocusId = null;
+        pendingEdgeCol = -1;
+        renderHome(data, false, key);
+        if ("favorites".equals(key)) refresh();
+    }
+
+    private void renderHome(LibraryApi.Library lib, boolean fromCache, String focusedCategory) {
         if (onDetail) return;
         data = lib;
         View focused = getCurrentFocus();
@@ -250,16 +274,24 @@ public class MediaLibraryActivity extends Activity {
 
         String[] keys = {"continue","favorites","animation","songs","audio","book","other","all"};
         String[] labels = {"继续看","收藏","动画","儿歌","故事","绘本","其他","全部"};
+        int[] icons = {R.drawable.park_nav_0,R.drawable.park_nav_1,R.drawable.park_nav_2,R.drawable.park_nav_3,
+                R.drawable.park_nav_4,R.drawable.park_nav_5,R.drawable.park_nav_6,R.drawable.park_nav_7};
         java.util.List<JSONObject> items = browseItems(lib, browseCategory);
         browsePages = Math.max(1, (items.size() + PAGE_SIZE - 1) / PAGE_SIZE);
         browsePage = Math.min(browsePage, browsePages - 1);
         LinearLayout tabs = new LinearLayout(this);
         tabs.setGravity(Gravity.CENTER_VERTICAL);
         tabs.setPadding(dp(8), 0, dp(8), 0);
+        View tabToFocus = null;
+        categoryTabs.clear();
+        activeCategoryTab = null;
         for (int i = 0; i < keys.length; i++) {
             final String key = keys[i];
             boolean selected = key.equals(browseCategory);
             TextView tab = mkButton(labels[i]);
+            android.graphics.drawable.Drawable icon = getDrawable(icons[i]);
+            icon.setBounds(0,0,dp(78),dp(78));
+            tab.setCompoundDrawables(null,icon,null,null);
             tab.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(36));
             tab.setIncludeFontPadding(false);
             tab.setSingleLine();
@@ -269,15 +301,24 @@ public class MediaLibraryActivity extends Activity {
             bg.setCornerRadii(new float[]{dp(52),dp(52),dp(52),dp(52),0,0,0,0});
             bg.setColor(selected ? Color.WHITE : Color.TRANSPARENT);
             bg.setStroke(0,0);
-            tab.setOnFocusChangeListener((v,f) -> bg.setColor(f ? GOLD : selected ? Color.WHITE : Color.TRANSPARENT));
-            tab.setOnClickListener(v -> {
-                browseCategory = key;
-                browsePage = 0;
-                pendingFocusId = null;
-                renderHome(data, false);
-                if ("favorites".equals(key)) refresh();
+            tab.setTag("tab:" + key);
+            tab.setSelected(selected);
+            categoryTabs.add(tab);
+            if (selected) activeCategoryTab = tab;
+            if (key.equals(focusedCategory) || (focusedCategory == null && selected && items.isEmpty())) {
+                tabToFocus = tab;
+            }
+            tab.setOnFocusChangeListener((v, focusedTab) -> {
+                bg.setColor(focusedTab ? GOLD : selected ? Color.WHITE : Color.TRANSPARENT);
+                if (focusedTab && !key.equals(browseCategory)) {
+                    // Wait until Android finishes moving focus; discard callbacks from an old tab row.
+                    v.post(() -> {
+                        if (v.isAttachedToWindow() && v.isFocused()) selectBrowseCategory(key);
+                    });
+                }
             });
-            tabs.addView(tab, new LinearLayout.LayoutParams(0, dp(62), i == 0 ? 1.25f : 1f));
+            tab.setOnClickListener(v -> selectBrowseCategory(key));
+            tabs.addView(tab, new LinearLayout.LayoutParams(0, dp(124), i == 0 ? 1.25f : 1f));
         }
         for (int direction : new int[]{-1,1}) {
             TextView arrow = mkButton(direction < 0 ? "‹" : "›");
@@ -330,9 +371,11 @@ public class MediaLibraryActivity extends Activity {
         }
         gridCards = cards;
         if (items.isEmpty()) homeList.addView(subHeader("favorites".equals(browseCategory) ? "在手机遥控的系列详情里点收藏，就会出现在这里" : "此分类暂无资源"));
-        if (items.isEmpty()) tabs.getChildAt(java.util.Arrays.asList(keys).indexOf(browseCategory)).requestFocus();
         homeScroll.scrollTo(0, 0);
-        if (pendingEdgeCol >= 0 && !cards.isEmpty()) {
+        if (tabToFocus != null) {
+            // Keep the highlight on the selected tab so repeated LEFT/RIGHT stays in the tab row.
+            tabToFocus.requestFocus();
+        } else if (pendingEdgeCol >= 0 && !cards.isEmpty()) {
             int target;
             if (pendingEdgeLastRow) {
                 int lastRowStart = ((cards.size() - 1) / COLUMNS) * COLUMNS;
@@ -374,6 +417,31 @@ public class MediaLibraryActivity extends Activity {
         int page = browsePage + direction;
         if (page < 0 || page >= browsePages || data == null) return;
         browsePage = page; pendingFocusId = null; renderHome(data, false);
+    }
+
+    /** Share explicit home navigation between real DPAD and the in-app phone dispatcher. */
+    private boolean handleTabDirection(KeyEvent event) {
+        if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
+        View focus = getCurrentFocus();
+        int tab = categoryTabs.indexOf(focus);
+        int key = event.getKeyCode();
+        if (tab >= 0) {
+            if (key == KeyEvent.KEYCODE_DPAD_LEFT && tab > 0) {
+                return categoryTabs.get(tab - 1).requestFocus(View.FOCUS_LEFT);
+            }
+            if (key == KeyEvent.KEYCODE_DPAD_RIGHT && tab + 1 < categoryTabs.size()) {
+                return categoryTabs.get(tab + 1).requestFocus(View.FOCUS_RIGHT);
+            }
+            if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
+                return gridCards.isEmpty() || gridCards.get(0).requestFocus(View.FOCUS_DOWN);
+            }
+        }
+        int card = gridCards.indexOf(focus);
+        if (key == KeyEvent.KEYCODE_DPAD_UP && browsePage == 0 && card >= 0 && card < COLUMNS
+                && activeCategoryTab != null) {
+            return activeCategoryTab.requestFocus(View.FOCUS_UP);
+        }
+        return false;
     }
 
     /** 贴边翻页: 末行↓/末卡→ 翻下页, 首行↑/首卡← 翻上页, 新页按原列位恢复焦点 */
@@ -664,8 +732,11 @@ public class MediaLibraryActivity extends Activity {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.addView(back);
         bar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+        ImageView mascot = new ImageView(this);
+        mascot.setImageResource(R.drawable.park_star);
+        bar.addView(mascot, new LinearLayout.LayoutParams(dp(88),dp(78)));
         TextView brand = new TextView(this);
-        brand.setText("KidsMedia TV");
+        brand.setText(" 小酷乐园");
         brand.setTextColor(0xFF176CB0);
         brand.setTypeface(null, Typeface.BOLD);
         brand.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(25 * 2));
@@ -835,6 +906,10 @@ public class MediaLibraryActivity extends Activity {
             if ((i - first) % 5 == 0) {
                 row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
+                // Leave room for the focused card's scale animation, including at the left edge.
+                row.setPadding(dp(10), dp(4), dp(10), 0);
+                row.setClipToPadding(false);
+                row.setClipChildren(false);
                 grid.addView(row);
             }
             JSONObject ep = eps.optJSONObject(i);
@@ -1023,8 +1098,10 @@ public class MediaLibraryActivity extends Activity {
 
     /** 拦截在焦点搜索之前: 贴边方向键直接翻页, 否则"↑"会被上方的翻页按钮抢走焦点 */
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP
+                && AppCore.get(this).family.interceptVolumeUp(event)) return true;
         if (event.getAction() == KeyEvent.ACTION_DOWN) Log.i(TAG, "[GRID_KEY] code=" + event.getKeyCode() + " detail=" + onDetail);
-        if (!onDetail && handleGridEdge(event.getKeyCode(), event)) return true;
+        if (!onDetail && (handleTabDirection(event) || handleGridEdge(event.getKeyCode(), event))) return true;
         return super.dispatchKeyEvent(event);
     }
 
@@ -1036,6 +1113,11 @@ public class MediaLibraryActivity extends Activity {
             return true;
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    /** The phone is an in-app remote: Back may close detail, not leave the library root. */
+    void remoteBack() {
+        if (onDetail) showHome();
     }
 
     @Override public void onUserLeaveHint() { super.onUserLeaveHint(); }

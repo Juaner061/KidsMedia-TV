@@ -100,21 +100,27 @@ public class AppCore implements AssistantCallback, AssistPerformer, StoryPlayer.
                 case "LEFT": code = 21; break;
                 case "RIGHT": code = 22; break;
                 case "OK": code = 23; break;
-                case "BACK": code = 4; break;
+                case "BACK":
+                    if (screen instanceof MediaLibraryActivity) {
+                        ((MediaLibraryActivity) screen).remoteBack();
+                        return true;
+                    }
+                    code = 4;
+                    break;
                 default: return false;
             }
+            android.view.View before = screen.getCurrentFocus();
             long now = SystemClock.uptimeMillis();
             boolean down = screen.dispatchKeyEvent(new android.view.KeyEvent(now, now, 0, code, 0));
             boolean up = screen.dispatchKeyEvent(new android.view.KeyEvent(now, now, 1, code, 0));
-            if (!down && !up && code >= 19 && code <= 22) {
-                android.view.View focus = screen.getCurrentFocus();
-                if (focus == null) return false;
-                int direction = code == 19 ? android.view.View.FOCUS_UP : code == 20 ?
-                        android.view.View.FOCUS_DOWN : code == 21 ? android.view.View.FOCUS_LEFT : android.view.View.FOCUS_RIGHT;
-                android.view.View next = focus.focusSearch(direction);
-                return next != null && next != focus && next.requestFocus(direction);
-            }
-            return down || up;
+            android.view.View focus = screen.getCurrentFocus();
+            if (down || up || (focus != null && focus != before)) return true;
+            if (code < 19 || code > 22 || focus == null) return false;
+            int direction = code == 19 ? android.view.View.FOCUS_UP : code == 20 ?
+                    android.view.View.FOCUS_DOWN : code == 21 ? android.view.View.FOCUS_LEFT : android.view.View.FOCUS_RIGHT;
+            android.view.View next = focus.focusSearch(direction);
+            // A direction received at the edge of the UI is a valid no-op, not a rejected command.
+            return next == null || next == focus || next.requestFocus(direction);
         });
     }
 
@@ -439,7 +445,19 @@ public class AppCore implements AssistantCallback, AssistPerformer, StoryPlayer.
         AudioManager am = audio();
         if (am == null) return false;
         int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-        int idx = Math.max(0, Math.min(family.ceiling(max), Math.round(v * max)));
+        return setMediaVolume(am, Math.round(v * max), max);
+    }
+
+    public boolean remoteSetVolumeStep(int step) {
+        AudioManager am = audio();
+        if (am == null) return false;
+        int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+        if (step < 0 || step > max) return false;
+        return setMediaVolume(am, step, max);
+    }
+
+    private boolean setMediaVolume(AudioManager am, int requested, int max) {
+        int idx = Math.max(0, Math.min(family.ceiling(max), requested));
         am.setStreamVolume(AudioManager.STREAM_MUSIC, idx, 0);
         if (idx > 0 && isStreamMuted())
             am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
@@ -484,9 +502,13 @@ public class AppCore implements AssistantCallback, AssistPerformer, StoryPlayer.
                 j.put("duration_ms", dur);
                 AudioManager am = audio();
                 int maxV = am != null ? am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) : 0;
-                j.put("volume", maxV > 0
-                        ? Math.round((float) am.getStreamVolume(AudioManager.STREAM_MUSIC) / maxV * 100) / 100.0
-                        : 1.0);
+                int volumeIndex = maxV > 0 ? am.getStreamVolume(AudioManager.STREAM_MUSIC) : 0;
+                if (maxV > 0) {
+                    j.put("volume_max", maxV);
+                    j.put("volume_index", volumeIndex);
+                    j.put("volume_cap_index", family.ceiling(maxV));
+                }
+                j.put("volume", maxV > 0 ? Math.round((float) volumeIndex / maxV * 100) / 100.0 : 1.0);
                 j.put("muted", isStreamMuted());
                 j.put("play_mode", playMode);   // P19: 手机"播放方式"键的状态来源
             } catch (Throwable t) {

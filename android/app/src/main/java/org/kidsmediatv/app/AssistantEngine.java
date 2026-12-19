@@ -766,7 +766,7 @@ public class AssistantEngine {
     private static void alog(String traceId, String event, String kv) {
         AssistantLogger a = AssistantLogger.peek();
         if (a != null) a.event(traceId, event, kv);
-        Log.i("TVLOG", "[" + event + "] " + (traceId == null ? "" : traceId + " ") + kv);   // logcat 镜像 (实时可见, 文件有 FUSE 延迟)
+        Log.i("TVLOG", "[" + event + "]");
     }
 
     /** speech session 链路 ID: 6位hex */
