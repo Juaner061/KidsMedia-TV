@@ -40,6 +40,10 @@ public final class SettingsActivity extends Activity {
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         EditText code = field("电脑上显示的六位配对码", "", InputType.TYPE_CLASS_NUMBER);
         code.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(6)});
+        Button keypad = new Button(this);
+        keypad.setText("用遥控器输入配对码");
+        keypad.setOnClickListener(v -> showPairingKeypad(code));
+        form.addView(keypad);
         Button pair = new Button(this);
         pair.setText("连接并保存");
         form.addView(pair);
@@ -106,7 +110,35 @@ public final class SettingsActivity extends Activity {
         save.setText("保存并返回");
         save.setOnClickListener(v -> save(true));
         form.addView(save);
-        code.requestFocus();
+        keypad.requestFocus();
+    }
+
+    private void showPairingKeypad(EditText code) {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        TextView value = new TextView(this);
+        value.setTextSize(24);
+        value.setMinLines(1);
+        panel.addView(value);
+        StringBuilder digits = new StringBuilder();
+        for (String[] row : new String[][]{{"1","2","3"}, {"4","5","6"}, {"7","8","9"}, {"删除","0"}}) {
+            LinearLayout keys = new LinearLayout(this);
+            panel.addView(keys);
+            for (String key : row) {
+                Button button = new Button(this);
+                button.setText(key);
+                keys.addView(button, new LinearLayout.LayoutParams(0, -2, 1));
+                button.setOnClickListener(v -> {
+                    if ("删除".equals(key)) {
+                        if (digits.length() > 0) digits.deleteCharAt(digits.length() - 1);
+                    } else if (digits.length() < 6) digits.append(key);
+                    value.setText(digits.toString());
+                });
+            }
+        }
+        new android.app.AlertDialog.Builder(this).setTitle("输入六位配对码")
+                .setView(panel).setNegativeButton("取消", null)
+                .setPositiveButton("填入", (dialog, which) -> code.setText(digits.toString())).show();
     }
 
     private void applyService(org.json.JSONObject service, EditText port, EditText token) {

@@ -10,22 +10,45 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.HttpURLConnection;
 import java.net.InetAddress;
+import java.net.InterfaceAddress;
+import java.net.NetworkInterface;
 import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 final class ComputerPairing {
     private static final int PORT = 28091;
+
+    private static Set<InetAddress> broadcastAddresses() throws IOException {
+        Set<InetAddress> addresses = new LinkedHashSet<>();
+        addresses.add(InetAddress.getByName("255.255.255.255"));
+        for (NetworkInterface network : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+            if (!network.isUp() || network.isLoopback()) continue;
+            for (InterfaceAddress address : network.getInterfaceAddresses()) {
+                if (address.getBroadcast() != null) addresses.add(address.getBroadcast());
+            }
+        }
+        return addresses;
+    }
 
     static String discover() throws IOException {
         byte[] request = "KidsMedia-TV/discover/1".getBytes(StandardCharsets.US_ASCII);
         try (DatagramSocket socket = new DatagramSocket()) {
             socket.setBroadcast(true);
             socket.setSoTimeout(900);
-            String host = null;
-            for (int attempt = 0; attempt < 2; attempt++) {
-                socket.send(new DatagramPacket(request, request.length,
-                        InetAddress.getByName("255.255.255.255"), PORT));
+            Set<String> hosts = new LinkedHashSet<>();
+            for (InetAddress broadcast : broadcastAddresses()) {
+                try {
+                    socket.send(new DatagramPacket(request, request.length, broadcast, PORT));
+                } catch (IOException ignored) {
+                    // A VPN or inactive interface may not support broadcast.
+                }
+            }
+            long deadline = android.os.SystemClock.elapsedRealtime() + 1800;
+            while (android.os.SystemClock.elapsedRealtime() < deadline) {
                 DatagramPacket reply = new DatagramPacket(new byte[64], 64);
                 try {
                     socket.receive(reply);
@@ -34,12 +57,10 @@ final class ComputerPairing {
                 }
                 String tag = new String(reply.getData(), 0, reply.getLength(), StandardCharsets.US_ASCII);
                 if (reply.getPort() != PORT || !"KidsMedia-TV/1".equals(tag)) continue;
-                String address = reply.getAddress().getHostAddress();
-                if (host != null && !host.equals(address)) throw new IOException("Multiple PCs");
-                host = address;
+                hosts.add(reply.getAddress().getHostAddress());
             }
-            if (host == null) throw new IOException("No response");
-            return host;
+            if (hosts.size() != 1) throw new IOException("Could not identify a single PC");
+            return hosts.iterator().next();
         }
     }
 
