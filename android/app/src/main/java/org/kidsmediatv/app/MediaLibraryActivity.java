@@ -92,7 +92,7 @@ public class MediaLibraryActivity extends Activity {
         active = true;
         if (gridKeyPending) return;
         restoreFocus();
-        if (!onDetail) refresh();
+        refresh();
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
@@ -1063,6 +1063,7 @@ public class MediaLibraryActivity extends Activity {
         detailScroll.setVisibility(View.GONE);
         homeBox.setVisibility(View.VISIBLE);
         restoreFocus();
+        scheduleRefresh(0);
         Log.i(TAG, "[FOCUS_RESTORE] home pendingFocusId=" + pendingFocusId);
     }
 
