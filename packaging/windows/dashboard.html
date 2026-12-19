@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小酷乐园 · 电脑端</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf7ff;color:#17365a;font:17px/1.65 "Microsoft YaHei",sans-serif}main{max-width:760px;margin:5vh auto;padding:20px}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:27px}section{background:white;border-radius:24px;padding:28px;margin:14px 0;box-shadow:0 8px 32px #095b9520}h2{font-size:21px;margin:0}#code{display:block;font:bold clamp(34px,9vw,76px) monospace;letter-spacing:.13em;color:#0662aa;margin:14px 0}button{cursor:pointer;font:inherit;padding:8px 15px;border:0;border-radius:12px;color:#094f80;background:#dff1ff;margin:5px 3px}button:hover{background:#ffe686}#state{color:#12654c;font-weight:bold}#note{color:#754311}small{display:block;color:#486178}p{margin:10px 0}
+</style><main><header><h1>小酷乐园</h1><span id="state">正在检查服务…</span></header>
+<section><h2>连接电视</h2><p>电视打开「小酷乐园」，选「连接电脑」，输入下方 6 位数字。</p>
+<strong id="code"></strong><span id="status"></span> <button data-action="renew">换一个码</button>
+<small>只在自己的电视上输入。已配对的电视下次可直接打开。</small>
+<p>搜不到电脑？在电视填入 <b id="host"></b> 再连接。</p>
+<button data-action="firewall">允许家庭网络访问</button><small>仅限可信的 Windows 专用网络。请在系统提示时确认授权。</small></section>
+<section><h2>家庭媒体库</h2><p>打开文件夹放入视频，再在电视上刷新。首次可播放「动画示例」。</p>
+<button data-action="media">打开媒体文件夹</button><button data-action="voice">安装语音模型</button><button data-action="guide">安装图解</button>
+<small id="voice"></small><details><summary>高级设置 · 云端意图识别</summary>
+<p id="cloud"></p><small>默认本地处理。启用后，部分指令文字会发送到已配置的服务商。请先在 Windows 用户环境变量中配置 KMTV_LLM_API_KEY，默认使用智谱。更换服务商请同时配置 KMTV_LLM_BASE_URL 和 KMTV_LLM_MODEL。保存后重启生效。</small>
+<button data-action="enable">启用云端</button><button data-action="disable">仅用本地</button></details><p role="status" id="note"></p></section>
+<footer>看片时请保持电脑开机，关闭网页后服务仍会运行。<button data-action="stop">停止服务</button></footer></main>
+<script>
+const key=location.hash.slice(1), el=id=>document.getElementById(id);
+let ended=false;
+async function request(action){
+ if(ended)return;
+ try{
+ const ai=action==='enable'||action==='disable';
+ const response=await fetch('/'+(ai?'ai':action),{method:'POST',headers:{Authorization:'Bearer '+key},body:ai?(action==='enable'?'1':'0'):undefined});
+ if(!response.ok)throw Error();
+ const s=await response.json();
+ el('cloud').textContent=s.cloud?'当前已启用云端':'当前仅用本地';
+ el('state').textContent=s.health;el('host').textContent=s.host;el('code').textContent=s.code;
+ el('status').textContent=s.status+(s.code?' · '+s.seconds+' 秒内有效':'');
+ el('note').textContent=s.note;el('voice').textContent=s.voice;
+ if(action==='stop'){ended=true;el('state').textContent='服务已停止';el('code').textContent='';el('status').textContent='重新启动请双击 1-启动';}
+ }catch(e){el('state').textContent='连接已断开，请重新启动电脑端';el('code').textContent='';}
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>request(b.dataset.action));
+request('status');setInterval(()=>request('status'),2000);
+</script></html>

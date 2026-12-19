@@ -15,7 +15,7 @@ Build inputs:
 From the repository root:
 
 ~~~powershell
-python packaging/windows/build_zip.py --python-zip python-3.13.14-embed-amd64.zip --wheels wheels --apk KidsMedia-TV.apk --sample approved-promo.mp4 --output KidsMedia-TV-0.1.0-Windows-x64.zip
+python packaging/windows/build_zip.py --python-zip python-3.13.14-embed-amd64.zip --wheels wheels --apk KidsMedia-TV.apk --sample approved-promo.mp4 --output KidsMedia-TV-0.2.0-Windows-x64.zip
 ~~~
 
 The builder checks the runtime and wheel digests and prints the ZIP's SHA-256. Keep the included Python/wheel licenses and ONNX Runtime notices with the ZIP. If upgrading sherpa-onnx-core, check the DLL version and update the upstream license and notice files. The ZIP is for Windows x64 and Android TV; recipients do not need a separate Python or ONNX Runtime installation. Models for optional voice control are downloaded separately.

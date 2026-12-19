@@ -49,6 +49,15 @@ public class MediaLibraryActivity extends Activity {
     private String detailId;             // 当前详情 family
     private JSONObject detailSeason;     // 当前选中季
     private boolean loading = false;
+    private boolean active;
+    private int retrySeconds = 2;
+    private int generation;
+    private final Runnable refreshTask = this::refresh;
+
+    private void scheduleRefresh(int seconds) {
+        ui.removeCallbacks(refreshTask);
+        if (active) ui.postDelayed(refreshTask, seconds * 1000L);
+    }
     private boolean gridKeyPending = false;
     private String browseCategory = "animation";
     private int browsePage = 0;
@@ -66,6 +75,7 @@ public class MediaLibraryActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
+        BackendConfig.load(this);
         buildUi();
         AppCore.get(this);            // 确保助手/反馈层已初始化
         AssistantService.start(this); // P11: 媒体库打开时语音助手必须在线 (引擎/收音/overlay)
@@ -79,27 +89,48 @@ public class MediaLibraryActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume(); AppCore.get(this).resumed(this);
+        active = true;
         if (gridKeyPending) return;
         restoreFocus();
-        if (!onDetail && data != null) refresh();
+        if (!onDetail) refresh();
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request == 1 && result == RESULT_OK) refresh();
+        if (request == 1 && result == RESULT_OK) {
+            generation++;
+            loading = false;
+            data = null;
+            showLoading();
+            refresh();
+        }
     }
 
     private void refresh() {
         if (loading) return;
+        ui.removeCallbacks(refreshTask);
+        final int request = generation;
         loading = true;
         new Thread(() -> {
             try {
                 LibraryApi.Library lib = LibraryApi.fetchLibrary();
-                LibraryApi.saveCache(this, lib.raw);
-                ui.post(() -> { loading = false; data = lib; if (!onDetail) renderHome(lib, false); setStatus(true); });
+                ui.post(() -> {
+                    if (request != generation || isDestroyed()) return;
+                    loading = false;
+                    retrySeconds = 2;
+                    boolean changed = data == null || !lib.raw.equals(data.raw);
+                    data = lib;
+                    if (changed) LibraryApi.saveCache(this, lib.raw);
+                    if (!onDetail && changed) renderHome(lib, false);
+                    setStatus(true);
+                    scheduleRefresh(30);
+                });
             } catch (Exception e) {
                 ui.post(() -> {
+                    if (request != generation || isDestroyed()) return;
                     loading = false;
+                    scheduleRefresh(retrySeconds);
+                    retrySeconds = Math.min(16, retrySeconds * 2);
                     setStatus(false);
                     if (data == null) {
                         String cached = LibraryApi.loadCache(this);
@@ -223,18 +254,21 @@ public class MediaLibraryActivity extends Activity {
         box.setGravity(Gravity.CENTER);
         TextView t = new TextView(this);
         t.setText("小酷暂时连接不上电脑");
-        t.setTextColor(Color.WHITE);
+        t.setTextColor(INK);
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(26 * 2));
         box.addView(t, new LinearLayout.LayoutParams(-2, -2));
         TextView hint = new TextView(this);
-        hint.setText("请确认电脑已开机，然后重试");
+        hint.setText("电脑端启动后会自动重试，首次使用请选择连接电脑");
         hint.setTextColor(INK);
         hint.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(18 * 2));
         hint.setGravity(Gravity.CENTER);
         box.addView(hint, new LinearLayout.LayoutParams(-2, -2));
         TextView retry = mkButton("重 试");
         retry.setOnClickListener(v -> { showLoading(); refresh(); });
-        retry.requestFocus();
+        TextView pair = mkButton("连接电脑");
+        pair.setOnClickListener(v -> startActivityForResult(new Intent(this, SettingsActivity.class), 1));
+        box.addView(pair, new LinearLayout.LayoutParams(-2, -2));
+        pair.requestFocus();
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.topMargin = dp(30);
         box.addView(retry, lp);
@@ -1123,6 +1157,8 @@ public class MediaLibraryActivity extends Activity {
     @Override public void onUserLeaveHint() { super.onUserLeaveHint(); }
     @Override protected void onPause() {
         AppCore.get(this).paused(this);
+        active = false;
+        ui.removeCallbacks(refreshTask);
         super.onPause();
     }
 }

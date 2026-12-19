@@ -11,6 +11,7 @@ import hashlib
 import os
 import re
 import subprocess
+import shutil
 import sys
 import threading
 import time
@@ -223,10 +224,8 @@ def build_index():
 
 
 SERIES, SINGLES, BOOKS = build_index()
-print(f"[media] root={ROOT}")
-print(f"[media] series={list(SERIES.keys())}")
-print(f"[media] singles={[s['title'] for s in SINGLES]}")
-print(f"[media] books={list(BOOKS.keys())}")
+print(f"[media] {len(SERIES)} series, {len(SINGLES)} singles, {len(BOOKS)} books")
+
 
 # ---- 自动重扫: 每次请求检查 scan_trigger / 目录 mtime, 变了就重建索引(免重启入库) ----
 _TRIGGER = os.path.join(BASE, "scan_trigger")
@@ -273,7 +272,7 @@ def _rescan_if_changed():
                     if stamp[0]:
                         try: os.remove(_TRIGGER)
                         except OSError: pass
-                    print(f"[media] rescan: series={list(SERIES.keys())} books={list(BOOKS.keys())}", flush=True)
+                    print(f"[media] rescan: series={len(SERIES)} books={len(BOOKS)}", flush=True)
     except OSError:
         pass
 
@@ -489,13 +488,21 @@ def cover_file(fid):
         return None
     temp = cache + "." + str(threading.get_ident()) + ".jpg"
     try:
-        subprocess.run([FFMPEG, "-y", "-ss", str(offset), "-i", src_full, "-vframes", "1",
-                        "-vf", "scale=480:-2", "-q:v", "2", temp],
-                       timeout=25, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if shutil.which(FFMPEG):
+            command = [FFMPEG, "-y", "-ss", str(offset), "-i", src_full, "-vframes", "1",
+                       "-vf", "scale=480:-2", "-q:v", "2", temp]
+        elif os.name == "nt":
+            command = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                       os.path.join(BASE, "thumbnail.ps1"), "-Video", os.path.abspath(src_full),
+                       "-OutputFile", temp]
+        else:
+            return None
+        subprocess.run(command, timeout=25, check=True, capture_output=True,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if os.path.isfile(temp) and os.path.getsize(temp):
             os.replace(temp, cache)
     except (OSError, subprocess.SubprocessError) as e:
-        print("[cover] ffmpeg failed:", e, flush=True)
+        print("[cover] ffmpeg failed:", type(e).__name__, flush=True)
     finally:
         try:
             os.remove(temp)
@@ -823,7 +830,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write(body)
                     return
                 except Exception as e:
-                    print("[cover] resize failed:", e, flush=True)
+                    print("[cover] resize failed:", type(e).__name__, flush=True)
             if cf and os.path.isfile(cf):
                 ctype = "image/png" if cf.lower().endswith(".png") else "image/jpeg"
                 self.send_response(200)

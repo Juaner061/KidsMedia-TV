@@ -32,7 +32,66 @@ public final class SettingsActivity extends Activity {
         scroll.addView(form);
         setContentView(scroll);
 
-        label("后端连接");
+        label("连接电脑");
+        TextView message = new TextView(this);
+        message.setText("正在搜索同一家庭网络中的电脑…");
+        form.addView(message);
+        EditText address = field("电脑地址（请核对电脑窗口，可手填）", "",
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        EditText code = field("电脑上显示的六位配对码", "", InputType.TYPE_CLASS_NUMBER);
+        code.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(6)});
+        Button pair = new Button(this);
+        pair.setText("连接并保存");
+        form.addView(pair);
+        pair.setOnClickListener(v -> {
+            String pc = value(address);
+            String digits = value(code);
+            if (!android.util.Patterns.IP_ADDRESS.matcher(pc).matches() || pc.contains(":")) {
+                address.requestFocus();
+                address.setError("请输入电脑端显示的 IPv4 地址");
+                return;
+            }
+            if (!digits.matches("[0-9]{6}")) {
+                code.setError("请输入六位数字");
+                return;
+            }
+            pair.setEnabled(false);
+            message.setText("正在连接…");
+            new Thread(() -> {
+                try {
+                    org.json.JSONObject result = ComputerPairing.exchange(pc, digits);
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        host.setText(pc);
+                        adb.setChecked(false);
+                        applyService(result.optJSONObject("media"), mediaPort, mediaToken);
+                        applyService(result.optJSONObject("asr"), asrPort, asrToken);
+                        applyService(result.optJSONObject("brain"), brainPort, brainToken);
+                        pair.setEnabled(true);
+                        save(true);
+                    });
+                } catch (Exception error) {
+                    runOnUiThread(() -> {
+                        pair.setEnabled(true);
+                        message.setText(error instanceof SecurityException
+                                ? "配对码错误或已过期，请在电脑端换码"
+                                : "未连接，请核对地址和电脑端家庭网络权限");
+                    });
+                }
+            }, "pair-tv").start();
+        });
+        new Thread(() -> {
+            try {
+                String pc = ComputerPairing.discover();
+                runOnUiThread(() -> {
+                    if (value(address).isEmpty()) address.setText(pc);
+                    message.setText("请核对电脑地址，再输入配对码");
+                });
+            } catch (Exception error) {
+                runOnUiThread(() -> message.setText("请手填电脑端显示的地址，或检查家庭网络权限"));
+            }
+        }, "discover-pc").start();
+        label("已配对设备与高级设置");
         host = field("后端主机名或 IPv4", current.host, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         mediaPort = portField("媒体端口", current.mediaPort);
         mediaToken = tokenField("媒体令牌（run/media.token）", current.mediaToken);
@@ -47,7 +106,12 @@ public final class SettingsActivity extends Activity {
         save.setText("保存并返回");
         save.setOnClickListener(v -> save(true));
         form.addView(save);
-        host.requestFocus();
+        code.requestFocus();
+    }
+
+    private void applyService(org.json.JSONObject service, EditText port, EditText token) {
+        port.setText(service.optString("port"));
+        token.setText(service.optString("token"));
     }
 
     private void label(String text) {

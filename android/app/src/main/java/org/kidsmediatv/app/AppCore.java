@@ -244,6 +244,24 @@ public class AppCore implements AssistantCallback, AssistPerformer, StoryPlayer.
 
     @Override public void onWake() {
         // P2: wake 即时反馈链 (beep 已由引擎发出): overlay + duck, 目标 <200ms
+        ui.post(() -> {
+            android.app.Activity screen = foreground;
+            if (screen == null || screen.isFinishing()) return;
+            android.widget.TextView prompt = new android.widget.TextView(screen);
+            prompt.setText("小酷在听，请说指令");
+            prompt.setTextSize(20);
+            prompt.setTextColor(android.graphics.Color.WHITE);
+            prompt.setBackgroundColor(0xE6175078);
+            prompt.setPadding(32, 16, 32, 16);
+            android.widget.FrameLayout.LayoutParams layout = new android.widget.FrameLayout.LayoutParams(
+                    -2, -2, android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+            layout.topMargin = 32;
+            screen.addContentView(prompt, layout);
+            prompt.postDelayed(() -> {
+                if (prompt.getParent() instanceof android.view.ViewGroup)
+                    ((android.view.ViewGroup) prompt.getParent()).removeView(prompt);
+            }, 2600);
+        });
         AssistantFeedbackController.get(app).onWakeDetected();
         postStatus("ACTIVE_SESSION", "请说指令");
         postBubble("在听…");
@@ -531,7 +549,7 @@ public class AppCore implements AssistantCallback, AssistPerformer, StoryPlayer.
         AssistantLogger a = AssistantLogger.peek();
         if (a != null) a.event(null, "UI_PLAY", "folder=" + folder
                 + " from_start=" + fromStart + " episode=" + episodeIndex);
-        Log.i(TVLOG, "[UI_PLAY] " + folder + " fromStart=" + fromStart + " ep=" + episodeIndex);
+        Log.i(TVLOG, "[UI_PLAY] playback");
         if (resolver == null) resolver = new MediaResolver(BackendConfig.mediaBase());
         final String q = folder;
         new Thread(() -> {
@@ -555,7 +573,7 @@ public class AppCore implements AssistantCallback, AssistPerformer, StoryPlayer.
                     AssistantLogger al2 = AssistantLogger.peek();
                     if (al2 != null) al2.event(null, "RANDOM_PICK",
                             "series=" + c.title + " episode=" + (idx + 1) + "/" + c.paths.length);
-                    Log.i(TVLOG, "[MEDIA] random pick: " + c.title + " ep" + (idx + 1));
+                    Log.i(TVLOG, "[MEDIA] playback");
                 } else if (!fromStart && episodeIndex == 0) {
                     JSONObject prog = resolver.loadProgress(c.title);
                     if (prog != null && prog.optInt("episode_index", 1) <= c.paths.length) {
@@ -800,11 +818,11 @@ public class AppCore implements AssistantCallback, AssistPerformer, StoryPlayer.
                 AssistantLogger al2 = AssistantLogger.peek();
                 if (al2 != null) al2.event(AssistantLogger.lastTrace(), "RANDOM_PICK",
                         "series=" + c.title + " episode=" + (idx + 1) + "/" + c.paths.length);
-                Log.i(TVLOG, "[MEDIA] random pick: " + c.title + " ep" + (idx + 1));
+                Log.i(TVLOG, "[MEDIA] playback");
             } else if (fromStart) {
                 // P10: "从头播放" 忽略旧断点并清除, 从第一集开始
                 resolver.clearProgress(c.title);
-                Log.i(TVLOG, "[MEDIA] from start: " + c.title);
+                Log.i(TVLOG, "[MEDIA] playback");
             } else {
                 JSONObject prog = resolver.loadProgress(c.title);
                 if (prog != null && prog.optInt("episode_index", 1) <= c.paths.length) {
@@ -812,8 +830,7 @@ public class AppCore implements AssistantCallback, AssistPerformer, StoryPlayer.
                     posMs = prog.optLong("position_ms", 0);
                     long d = prog.optLong("duration_ms", 0);
                     if (d > 0 && posMs > d - 10000) posMs = 0;   // 片尾窗口 → 从头
-                    Log.i(TVLOG, "[MEDIA] resume-check ep=" + (idx + 1) + " posMs=" + posMs + " prog=" + prog);
-                    if (posMs > 5000) Log.i(TVLOG, "[MEDIA] resume " + c.title + " ep" + (idx + 1) + " @" + posMs + "ms");
+                    Log.i(TVLOG, "[MEDIA] playback");
                 }
             }
             final int fIdx = idx;
@@ -975,7 +992,7 @@ public class AppCore implements AssistantCallback, AssistPerformer, StoryPlayer.
             AssistantLogger a = AssistantLogger.peek();
             if (a != null) a.event(AssistantLogger.lastTrace(), "PLAYER_START",
                     "title=" + currentCollection.title + " ep=" + (idx + 1) + "/" + currentCollection.paths.length);
-            Log.i(TVLOG, "[MEDIA] play " + currentCollection.title + " ep" + (idx + 1));
+            Log.i(TVLOG, "[MEDIA] playback");
         } catch (Exception e) {
             Log.i(TVLOG, "[MEDIA] playIndex error: " + e);
         }
@@ -1022,7 +1039,7 @@ public class AppCore implements AssistantCallback, AssistPerformer, StoryPlayer.
             // 全季播完 → 清断点, 下次从头开始
             final String title = currentCollection.title;
             new Thread(() -> resolver.clearProgress(title), "progress-clear").start();
-            Log.i(TVLOG, "[MEDIA] series finished → progress cleared: " + title);
+            Log.i(TVLOG, "[MEDIA] playback");
         }
         if (currentCollection != null && currentIndex + 1 < currentCollection.paths.length) {
             playIndex(currentIndex + 1, 0);

@@ -70,8 +70,8 @@ def start(assign, smoke=False):
     if all((model_dir / filename).is_file() for filename in ("model.int8.onnx", "tokens.txt")):
         names.append("asr")
     media.mkdir(exist_ok=True)
-    logs = BUNDLE / "logs"
-    logs.mkdir(exist_ok=True)
+    logs = BUNDLE / "logs" / ("smoke" if smoke else ".")
+    logs.mkdir(parents=True, exist_ok=True)
     ports = open_ports(host, names, smoke)
     configured = {**PORTS, **ports}
     config = {"server": {"bind": host, "ports": configured}, "media": {"root": str(media)},
@@ -85,28 +85,33 @@ def start(assign, smoke=False):
     env["KMTV_CONFIG"] = str(config_path)
     children = {}
     try:
-        for name in names:
+        def launch(name):
+            service_env = env.copy()
+            if name == "brain" and (BUNDLE / "use-cloud-llm.flag").exists():
+                for key in ("KMTV_LLM_API_KEY", "KMTV_LLM_BASE_URL", "KMTV_LLM_MODEL"):
+                    if os.environ.get(key):
+                        service_env[key] = os.environ[key]
             with (logs / f"{name}.log").open("wb") as log:
                 child = subprocess.Popen([sys.executable, "-X", "utf8", "-u", SCRIPTS[name]],
-                                         cwd=BACKEND, env=env, stdin=subprocess.DEVNULL,
+                                         cwd=BACKEND, env=service_env, stdin=subprocess.DEVNULL,
                                          stdout=log, stderr=subprocess.STDOUT,
                                          creationflags=subprocess.CREATE_NO_WINDOW)
-            children[name] = child
-            assign(child.pid)
+            try:
+                assign(child.pid)
+            except Exception:
+                child.terminate()
+                raise
+            return child
+
+        for name in names:
+            children[name] = launch(name)
         wait_for_servers(host, ports, children)
         if smoke:
             print("PACKAGED_BACKEND_READY " + ",".join(sorted(children)), flush=True)
             return
-        print("\nKidsMedia TV 已启动。请保留此窗口。")
-        print(f"媒体文件夹  {media}")
-        print(f"\n在电视的「设置 → 配置后端与语音」填写主机名  {host}")
-        for name in names:
-            token = (BACKEND / "run" / f"{name}.token").read_text(encoding="utf-8").strip()
-            print(f"{LABELS[name]}端口  {ports[name]}    令牌  {token}")
-        if "asr" not in names:
-            print("语音识别尚未安装。需要时运行 3-下载语音模型.cmd，再重启此窗口。")
-        print("\n电视要与这台电脑连接同一个家庭网络。手机请扫电视应用里的配对二维码。")
-        input("\n按 Enter 停止后端……")
+        import control
+        with ExitStack() as stack:
+            control.run(stack, host, configured, children, launch)
     finally:
         for child in children.values():
             if child.poll() is None:

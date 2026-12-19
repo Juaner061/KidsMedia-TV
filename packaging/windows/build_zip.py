@@ -87,7 +87,7 @@ def build(args):
             shutil.copyfile(ORT_LICENSES / name, notice_target / name)
         for name in ("brain", "core", "media", "watchdog"):
             for path in (PROJECT / name).rglob("*"):
-                if path.suffix in {".py", ".html"} and not path.name.endswith("_test.py"):
+                if (path.suffix in {".py", ".html"} or path.name == "thumbnail.ps1") and not path.name.endswith("_test.py") and path.name not in {"remote_page.html", "media_paths.py", "wakeword_ab2.py"}:
                     relative = path.relative_to(PROJECT)
                     if len(relative.parts) <= 3:
                         target = stage / "backend" / relative
@@ -96,11 +96,13 @@ def build(args):
         entries = {"start.cmd": "1-启动.cmd", "firewall.cmd": "2-允许家庭网络.cmd",
                    "voice.cmd": "3-下载语音模型.cmd", "guide.html": "安装图解.html",
                    "firewall.ps1": "firewall.ps1", "start.py": "start.py",
-                   "process_job.py": "process_job.py"}
+                   "process_job.py": "process_job.py", "control.py": "control.py",
+                   "dashboard.html": "dashboard.html", "pairing.py": "pairing.py"}
         for original, display in entries.items():
             shutil.copyfile(HERE / original, stage / display)
         shutil.copytree(HERE / "图解图片", stage / "图解图片")
-        shutil.copyfile(HERE / "AI安装说明.md", stage / "AI安装说明.md")
+        instructions = (HERE / "AI安装说明.md").read_text(encoding="utf-8")
+        (stage / "AI安装说明.md").write_text(instructions.replace("(guide.html)", "(安装图解.html)"), encoding="utf-8")
         shutil.copyfile(args.apk, stage / "KidsMedia-TV.apk")
         for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
             shutil.copyfile(PROJECT / name, stage / name)

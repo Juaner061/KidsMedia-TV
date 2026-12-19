@@ -1,5 +1,7 @@
 # 语音识别
 
+安装脚本支持 `--archive 本地发布包路径` 或 `--url 备用HTTPS地址`，两者均验证同一 SHA-256。
+
 默认使用 SenseVoice int8 处理 16 kHz、单声道、16 位有符号小端 PCM。模型由用户下载并单独存放。
 
 在仓库根目录运行 `python core/asr/download_model.py`，脚本会校验发布包的 SHA-256，并放到 Git 忽略的模型目录。也可手动解压 [Sherpa-ONNX 的 SenseVoice int8 发布包](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2)，在 `config.yaml` 的 `asr.model_dir` 指向模型目录。

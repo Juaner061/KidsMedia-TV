@@ -180,7 +180,8 @@ def _mode_note_playwright(note_url: str, out_dir: str, name: str):
 
     async def run():
         async with async_playwright() as p:
-            b = await p.chromium.launch(headless=False, proxy={"server": "http://127.0.0.1:7897"})
+            proxy = os.environ.get("XHS_PROXY")
+            b = await p.chromium.launch(headless=False, proxy={"server": proxy} if proxy else None)
             ctx = await b.new_context(user_agent=UA, viewport={"width": 1380, "height": 900}, locale="zh-CN")
             if os.path.exists(COOKIE_FILE):
                 await ctx.add_cookies(json.load(open(COOKIE_FILE, encoding="utf-8")))

@@ -9,6 +9,7 @@ import json, time, urllib.request
 # We can't replay raw audio, but we test the hotword path end-to-end via a TTS-generated
 # probe: synthesize '小酷小酷' variants and check recognition with/without hotwords.
 
+import os
 import sys
 _CV_SITE = os.environ.get('KMTV_TTS_SITE')  # TODO(path-config): CosyVoice venv site-packages
 if _CV_SITE:
@@ -22,7 +23,7 @@ with open(HW, 'w', encoding='utf-8') as f:
     f.write('小酷小酷 3\n小酷 2\n暂停 2\n继续 2\n下一集 2\n讲故事 2\n睡前故事 2\n声音大 1\n声音小 1\n汪汪队 2\n')
 print('hotwords.txt written')
 
-import sherpa_onnx, os
+import sherpa_onnx
 MODEL = os.path.join(ROOT, 'core', 'asr', 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17')
 rec = sherpa_onnx.OfflineRecognizer.from_sense_voice(
     model=os.path.join(MODEL, 'model.int8.onnx'), tokens=os.path.join(MODEL, 'tokens.txt'),
