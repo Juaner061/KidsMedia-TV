@@ -1,90 +1,73 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KidsMedia TV 安装图解</title>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小酷乐园｜第一次安装图解</title>
 <style>
-:root {color-scheme:light;--ink:#172b3d;--muted:#475e71;--paper:#fff;--edge:#d1dde7;--blue:#0b567d}
-* {box-sizing:border-box}
-body {margin:0;background:#eef3f7;color:var(--ink);font-family:"Microsoft YaHei",system-ui,sans-serif;line-height:1.65}
-main {max-width:960px;margin:auto;padding:34px 22px 58px}
-header {padding:30px 34px;background:#163e59;color:white;border-radius:20px}
-h1 {font-size:clamp(26px,4.6vw,44px);line-height:1.14;margin:0 0 12px}
-h2 {font-size:1.42em;margin:0 0 9px;color:var(--blue)}
-p {margin:.48em 0}
-section {background:var(--paper);border:1px solid var(--edge);border-radius:16px;padding:24px 28px;margin-top:18px}
-.layout {display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center}
-.panel {padding:14px;border-radius:12px;background:#eaf1f6;border:1px solid #c5d5e2}
-.screen {background:#142b39;color:#eefbff;border-radius:8px;padding:14px;overflow-wrap:anywhere}
-.screen div {margin:4px 0}
-.action {display:inline-block;padding:3px 10px;background:#d1edf9;color:#104562;border-radius:6px;font-weight:700}
-.tag {font-size:.88em;color:var(--muted);margin-top:7px}
-ol,ul {padding-left:1.4em;margin:.35em 0}
-li+li {margin-top:6px}
-code {font:inherit;background:#e5eff6;padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
-.screen code {background:#28485b}
-.seq {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.seq span {background:white;border:1px solid #b5c8d8;border-radius:8px;padding:5px 9px}
-aside {padding:12px 16px;background:#fff5d8;border-left:4px solid #bd8617}
-@media(max-width:730px){.layout{grid-template-columns:1fr;gap:12px}header,section{padding:18px}}
-@media print{body{background:white}main{padding:0}section{break-inside:avoid}}
-</style>
-</head>
-<body>
-<main>
-<header><h1>KidsMedia TV 安装图解</h1><p>Windows 10/11 x64、可从 U 盘安装 APK 的 Android 电视，以及同一家庭网络里的手机。</p></header>
+:root{color-scheme:light;--ink:#192a39;--blue:#174963;--muted:#4b606e;--border:#dce4e8;--paper:#fff;--green:#16553d}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:var(--ink);font:17px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}main{max-width:920px;margin:auto;padding:24px 18px 50px}
+header{border-radius:22px;padding:24px 30px 26px;background:#e1f4ed;border:1px solid #b9ded0}header small{font-weight:700;color:var(--green)}h1{font-size:clamp(29px,5vw,46px);line-height:1.18;margin:5px 0 10px}
+h2{display:flex;gap:.55em;align-items:center;margin:0 0 8px;font-size:clamp(21px,3.7vw,29px);line-height:1.25}h3{margin:.95em 0 .35em;font-size:1.07em}p{margin:.55em 0}a{color:#075677;text-underline-offset:3px}
+section{background:var(--paper);border:1px solid var(--border);border-radius:17px;margin-top:15px;padding:19px 24px}
+.notice{background:#fff6d8;border-radius:10px;padding:10px 13px;margin:.7em 0;font-size:.95em}.ok{background:#e4f6ef;color:var(--green);border-radius:10px;padding:9px 13px;margin:.75em 0 0}.muted,figcaption{color:var(--muted);font-size:.89em}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}nav a{background:#fff;border:1px solid #afcec4;padding:3px 10px;border-radius:14px;text-decoration:none;font-size:.88em}
+.step{margin:0;display:inline-flex;flex:none;align-items:center;justify-content:center;color:white;background:var(--blue);width:1.4em;height:1.4em;border-radius:50%;font-size:.88em}
+ol{padding-left:1.43em;margin:.45em 0}li+li{margin-top:.25em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.first{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr)}figure{margin:8px 0 5px;min-width:0}figcaption{padding:4px 1px 2px}
+.shot{position:relative;border:1px solid #cfd9de;border-radius:9px;overflow:hidden;width:100%}.shot img{display:block;width:100%;height:auto}.shot svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.narrow{max-width:465px}.focus{margin:12px 0}.usbo{display:grid;grid-template-columns:220px 1fr;align-items:start;gap:15px}
+.map{list-style:none;padding:0;display:grid;gap:4px}.map li{display:flex;gap:9px;margin:0;align-items:flex-start}.map b{background:#ffd76a;border-radius:50%;min-width:1.5em;text-align:center;margin-top:.08em}.map li:nth-child(2) b{background:#8de9f6}.map li:nth-child(3) b{background:#ffb9de}
+details{margin-top:8px}summary{color:var(--blue);cursor:pointer;font-weight:700;padding:3px 0}
+@media(max-width:660px){main{padding:12px 11px 32px}header,section{padding:16px}.grid,.first,.usbo{grid-template-columns:1fr}.narrow{max-width:100%}}
+@media print{body{background:white}main{max-width:none;padding:0}.shot,header,.step,.map b{-webkit-print-color-adjust:exact;print-color-adjust:exact}figure{break-inside:avoid}nav{display:none}}
+</style></head>
+<body><main>
+<header><small>小酷乐园 · Windows 电脑 + Android TV</small>
+<h1>装好后，先在电视播一条</h1>
+<p><strong>准备：</strong>Windows 10/11 的 64 位电脑、允许通过 U 盘安装应用的 Android 电视、一个 U 盘。电脑和电视连同一个家用路由器，不要用访客 Wi-Fi；电脑插网线也可以。</p>
+<p>不用另外装 Python，也不用先上传视频、下载语音模型或给孩子开麦克风。</p>
+<nav aria-label="安装步骤"><a href="#pc">1 电脑启动</a><a href="#install">2 电视安装</a><a href="#connect">3 连接电脑</a><a href="#playback">4 播放示例</a></nav>
+</header>
 
-<section class="layout">
-<div><h2>1. 在电脑启动</h2>
-<ol>
-<li>先把 ZIP 全部解压到一个固定文件夹。把自己的影片放入 <code>media_library</code>。</li>
-<li>双击 <code>1-启动.cmd</code>。看到「KidsMedia TV 已启动」后，保留窗口。</li>
-<li>电视连不上时，先确认电脑的家庭网络设为「专用」。双击 <code>2-允许家庭网络.cmd</code>，确认 Windows 管理员提示。</li>
-</ol></div>
-<div class="panel">
-<div class="screen"><strong>KidsMedia TV 已启动</strong><div>主机名　192.168.50.10</div><div>媒体端口　28090</div><div>媒体令牌　〈窗口里的实际值〉</div><div>编排端口　28310</div></div>
-<div class="tag">启动窗口示意。把实际地址、端口和令牌填到电视上。</div></div>
+<section id="pc"><h2><span class="step">1</span>在电脑解压、启动</h2>
+<p><strong>先解压：</strong>用 Windows 打开下载的 ZIP，点「全部解压缩」。也可以右键 ZIP，选「全部解压缩」。不要在 ZIP 窗口里直接启动。</p>
+<figure><div class="shot"><img src="图解图片/unzip.png" width="639" height="123" alt="资源管理器上方的全部解压缩按钮"><svg aria-hidden="true" viewBox="0 0 639 123"><path d="M559 23L532 23" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M532 23l11.0 6.0 -0.0 -12.0z" fill="#ffd76a"/><rect x="421" y="7" width="111" height="33" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="421" y="7" width="111" height="33" rx="4" fill="none" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="559" cy="23" r="12" fill="#ffd76a" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="559" y="27.536" text-anchor="middle" font-size="12.96" fill="#202938" font-weight="700">1</text></svg></div><figcaption>Windows 实图 · 全部解压缩</figcaption></figure>
+<p>进入解压出的 <strong>KidsMedia-TV</strong> 文件夹，双击 <strong>1-启动</strong>。看到黑窗口里的「KidsMedia TV 已启动」，就让它一直开着。</p>
+<div class="grid first"><figure><div class="shot"><img src="图解图片/files.png" width="267" height="280" alt="解压后的文件列表，启动和家庭网络两个文件已标出"><svg aria-hidden="true" viewBox="0 0 267 280"><path d="M197 154L114 154" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M114 154l11.0 6.0 -0.0 -12.0z" fill="#ffd76a"/><rect x="12" y="141" width="102" height="27" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="12" y="141" width="102" height="27" rx="4" fill="none" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="197" cy="154" r="18" fill="#ffd76a" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="197" y="160.804" text-anchor="middle" font-size="19.44" fill="#202938" font-weight="700">1</text><path d="M197 182L158 182" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M158 182l11.0 6.0 -0.0 -12.0z" fill="#ffd76a"/><rect x="12" y="169" width="146" height="27" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="12" y="169" width="146" height="27" rx="4" fill="none" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="197" cy="182" r="18" fill="#ffd76a" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="197" y="188.804" text-anchor="middle" font-size="19.44" fill="#202938" font-weight="700">2</text></svg></div><figcaption>Windows 实图 · 先找启动文件</figcaption></figure><div><p>确认是自家网络后，可以双击 <strong>2-允许家庭网络</strong>，并在 Windows 管理员提示点「是」，让电视能连接这台电脑。</p>
+<p class="muted">Windows 如隐藏扩展名，文件末尾不会显示 <code>.cmd</code>；前面的编号和名称不变。</p></div></div>
 </section>
 
-<section class="layout">
-<div><h2>2. 在电视用 U 盘安装</h2>
-<ol>
-<li>把 <code>KidsMedia-TV.apk</code> 复制到 U 盘，插到电视上。</li>
-<li>用电视的文件管理器打开 APK。系统有提示时，允许该文件管理器「安装未知应用」，然后确认安装。</li>
-<li>从电视应用列表打开 <strong>KidsMedia TV</strong>。这条安装路径无需打开开发者选项或调试模式。</li>
-</ol></div>
-<div class="panel"><div class="seq" aria-label="U 盘安装顺序"><span>U 盘</span><b aria-hidden="true">→</b><span>打开 APK</span><b aria-hidden="true">→</b><span>安装</span></div><div class="tag">不同电视的文件管理器和权限菜单名称可能不同。</div></div>
+<section id="install"><h2><span class="step">2</span>把电视安装包放进 U 盘</h2>
+<div class="usbo"><figure><div class="shot"><img src="图解图片/files.png" width="267" height="280" alt="解压后的文件列表，电视安装包在启动文件下方"><svg aria-hidden="true" viewBox="0 0 267 280"><path d="M198 266L162 266" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M162 266l11.0 6.0 -0.0 -12.0z" fill="#ffd76a"/><rect x="12" y="253" width="150" height="24" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="12" y="253" width="150" height="24" rx="4" fill="none" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="198" cy="266" r="18" fill="#ffd76a" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="198" y="272.804" text-anchor="middle" font-size="19.44" fill="#202938" font-weight="700">1</text></svg></div><figcaption>Windows 实图 · 只把这个 APK 复制到 U 盘</figcaption></figure>
+<div><ol><li>只复制 <strong>KidsMedia-TV.apk</strong> 到 U 盘，不用复制整个文件夹。</li>
+<li>U 盘插电视。在电视里打开「文件管理」或「媒体中心」，找「U 盘 / USB」，选刚复制的文件，按遥控器<strong>确定</strong>。</li>
+<li>选「安装」，完成后点「打开」。如果已经回到首页，就在电视的应用列表里找 <strong>KidsMedia TV</strong>（界面里叫「小酷乐园」）。</li></ol>
+<p class="muted">截图标的是要复制的文件；电视上的 U 盘菜单和安装提示以自家机型为准。这一步不需要打开电视的开发者选项。</p></div></div>
+<details><summary>电视提示“不允许安装”，怎么办？</summary><p>如果电视提供「设置」或「允许此来源」，仅为刚打开 APK 的电视文件管理器允许安装，再回到 U 盘重新选 APK。装完可关闭该权限。电视没有这个入口、点 APK 没反应，或系统不是 Android TV，请先看电视厂商是否允许 U 盘安装；不用在 Windows 上尝试打开 APK。</p></details></section>
+
+<section id="connect"><h2><span class="step">3</span>从电脑抄三项到电视</h2>
+<p>拿电视遥控器，在小酷乐园右上角选 <strong>设置</strong>，再选第三项 <strong>配置后端与语音</strong>。</p>
+<div class="grid"><figure><div class="shot"><img src="图解图片/settings-link.png" width="545" height="109" alt="小酷乐园界面右上角的设置按钮"><svg aria-hidden="true" viewBox="0 0 545 109"><path d="M515 54L490 54" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M490 54l11.0 6.0 -0.0 -12.0z" fill="#ffd76a"/><rect x="362" y="25" width="128" height="56" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="362" y="25" width="128" height="56" rx="4" fill="none" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="515" cy="54" r="12" fill="#ffd76a" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="515" y="58.536" text-anchor="middle" font-size="12.96" fill="#202938" font-weight="700">1</text></svg></div><figcaption>电视实图 · 小酷乐园的右上角</figcaption></figure><figure><div class="shot"><img src="图解图片/settings-menu.png" width="515" height="334" alt="媒体中心设置菜单，其中第三项是配置后端与语音"><svg aria-hidden="true" viewBox="0 0 515 334"><path d="M329 271L245 271" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M245 271l11.0 6.0 -0.0 -12.0z" fill="#ffd76a"/><rect x="42" y="246" width="203" height="48" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="42" y="246" width="203" height="48" rx="4" fill="none" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="329" cy="271" r="18" fill="#ffd76a" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="329" y="277.804" text-anchor="middle" font-size="19.44" fill="#202938" font-weight="700">2</text></svg></div><figcaption>电视实图 · 选第三项</figcaption></figure></div>
+<h3>按同一个编号，从电脑抄到电视</h3>
+<div class="grid"><figure><div class="shot"><img src="图解图片/console.png" width="515" height="82" alt="启动窗口标出主机名、媒体端口和媒体令牌"><svg aria-hidden="true" viewBox="0 0 515 82"><rect x="373" y="41" width="103" height="18" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="373" y="41" width="103" height="18" rx="4" fill="none" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="497" cy="49" r="12" fill="#ffd76a" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="497" y="53.536" text-anchor="middle" font-size="12.96" fill="#202938" font-weight="700">①</text><path d="M58 65L81 65" stroke="#8de9f6" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M81 65l-11.0 -6.0 -0.0 12.0z" fill="#8de9f6"/><rect x="81" y="59" width="53" height="13" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="81" y="59" width="53" height="13" rx="4" fill="none" stroke="#8de9f6" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="58" cy="65" r="12" fill="#8de9f6" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="58" y="69.536" text-anchor="middle" font-size="12.96" fill="#202938" font-weight="700">②</text><rect x="156" y="59" width="183" height="13" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="156" y="59" width="183" height="13" rx="4" fill="none" stroke="#ffb9de" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="361" cy="66" r="12" fill="#ffb9de" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="361" y="70.536" text-anchor="middle" font-size="12.96" fill="#202938" font-weight="700">③</text></svg></div><figcaption>Windows 实图 · 地址为示例，令牌已遮住</figcaption></figure><figure><div class="shot"><img src="图解图片/form.png" width="607" height="331" alt="设置页前三栏依次为后端主机名或 IPv4、媒体端口、媒体令牌"><svg aria-hidden="true" viewBox="0 0 607 331"><path d="M544 84L496 84" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M496 84l11.0 6.0 -0.0 -12.0z" fill="#ffd76a"/><rect x="22" y="39" width="474" height="82" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="22" y="39" width="474" height="82" rx="4" fill="none" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="544" cy="84" r="18" fill="#ffd76a" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="544" y="90.804" text-anchor="middle" font-size="19.44" fill="#202938" font-weight="700">①</text><path d="M544 181L496 181" stroke="#8de9f6" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M496 181l11.0 6.0 -0.0 -12.0z" fill="#8de9f6"/><rect x="22" y="134" width="474" height="84" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="22" y="134" width="474" height="84" rx="4" fill="none" stroke="#8de9f6" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="544" cy="181" r="18" fill="#8de9f6" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="544" y="187.804" text-anchor="middle" font-size="19.44" fill="#202938" font-weight="700">②</text><path d="M544 277L496 277" stroke="#ffb9de" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M496 277l11.0 6.0 -0.0 -12.0z" fill="#ffb9de"/><rect x="22" y="230" width="474" height="84" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="22" y="230" width="474" height="84" rx="4" fill="none" stroke="#ffb9de" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="544" cy="277" r="18" fill="#ffb9de" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="544" y="283.804" text-anchor="middle" font-size="19.44" fill="#202938" font-weight="700">③</text></svg></div><figcaption>电视实图 · 只填这三栏</figcaption></figure></div>
+<ul class="map"><li><b>①</b><span>电脑窗口的<strong>主机名</strong> → 电视的<strong>后端主机名或 IPv4</strong>。只填电脑窗口末尾那串带点的数字，不照抄图片里的示例。</span></li>
+<li><b>②</b><span><strong>媒体端口</strong> → <strong>媒体端口</strong>。分享包默认是 <strong>28090</strong>，电视如果显示 <strong>8090</strong>，要改掉。</span></li>
+<li><b>③</b><span>电脑<strong>媒体端口</strong>那一行后面的<strong>令牌</strong> → 电视的<strong>媒体令牌</strong>。整串抄过去，不加空格；不要抄下面「编排端口」旁的另一串。电视上显示圆点是正常的。</span></li></ul>
+<p class="notice">只看视频：下面的「识别」「编排」不用改，两个复选框保持不勾选。</p>
+<p>填完后如果还看到电视键盘，按一次遥控器「返回」收起键盘，再往下选 <strong>保存并返回</strong>。</p>
+<figure><div class="shot"><img src="图解图片/save.png" width="1271" height="205" alt="设置底部的复选框均未勾选，保存并返回按钮已标出"><svg aria-hidden="true" viewBox="0 0 1271 205"><path d="M1133 162L1056 162" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M1056 162l11.0 6.0 -0.0 -12.0z" fill="#ffd76a"/><rect x="846" y="137" width="210" height="48" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="846" y="137" width="210" height="48" rx="4" fill="none" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="1133" cy="162" r="24" fill="#ffd76a" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="1133" y="171.072" text-anchor="middle" font-size="25.92" fill="#202938" font-weight="700">4</text></svg></div><figcaption>电视实图 · 不勾选语音，选保存并返回</figcaption></figure>
 </section>
 
-<section class="layout">
-<div><h2>3. 连接并播放</h2>
-<ol><li>打开电视的「设置 → 配置后端与语音」。</li>
-<li>填电脑窗口的主机名、媒体端口和媒体令牌，选择「保存并返回」。</li>
-<li>刷新媒体库。在「全部」里挑一个影片，测试播放与暂停。</li></ol></div>
-<div class="panel"><div class="screen"><strong>配置后端与语音</strong><div>主机名　〈电脑启动窗口〉</div><div>媒体端口　28090</div><div>媒体令牌　••••••••</div><div class="action">保存并返回</div></div><div class="tag">电视配置页示意。普通家庭网络保持 adb reverse 关闭。</div></div>
+<section id="playback"><h2><span class="step">4</span>现在播「动画示例」</h2>
+<p>右上角看到<strong>在线</strong>后，进「动画」→ 选小酷星星封面的 <strong>动画示例</strong> → 选 <strong>从头播放</strong>。第一次如果显示「播放第 1 集」，选它也可以。</p>
+<div class="grid"><figure><div class="shot"><img src="图解图片/sample.png" width="707" height="422" alt="动画页签下带星星的动画示例封面"><svg aria-hidden="true" viewBox="0 0 707 422"><path d="M576 229L502 229" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M502 229l11.0 6.0 -0.0 -12.0z" fill="#ffd76a"/><rect x="44" y="132" width="458" height="281" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="44" y="132" width="458" height="281" rx="4" fill="none" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="576" cy="229" r="18" fill="#ffd76a" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="576" y="235.804" text-anchor="middle" font-size="19.44" fill="#202938" font-weight="700">1</text></svg></div><figcaption>电视实图 · 找到黄色星星封面</figcaption></figure><figure><div class="shot"><img src="图解图片/play.png" width="1213" height="326" alt="动画示例详情页，右侧标出从头播放按钮"><svg aria-hidden="true" viewBox="0 0 1213 326"><path d="M1119 164L1119 199" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M1119 199l6.0 -11.0 -12.0 0.0z" fill="#ffd76a"/><rect x="857" y="199" width="317" height="104" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="857" y="199" width="317" height="104" rx="4" fill="none" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="1119" cy="164" r="24" fill="#ffd76a" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="1119" y="173.072" text-anchor="middle" font-size="25.92" fill="#202938" font-weight="700">2</text></svg></div><figcaption>电视实图 · 选「从头播放」</figcaption></figure></div>
+<p class="ok"><strong>电视能播宣传片，就装好了。</strong> 看片时别关电脑上的启动窗口，电脑也不要休眠。</p>
+<details><summary>还是显示离线，或者没有动画示例？</summary><ol><li>先看电脑黑窗口还开着没有，电视和电脑是不是连在同一个路由器下（不要连访客 Wi-Fi）。</li>
+<li>电视上再核对刚才那三项，特别是 <strong>28090</strong> 和「媒体」那一行的令牌。</li>
+<li>确认是自己的家庭网络：在 Windows 的网络设置里选当前 Wi-Fi/以太网，把网络配置文件设为「专用」，再运行 <strong>2-允许家庭网络</strong>。回电视点「设置 → 刷新媒体库」。不要做公网端口映射。</li></ol></details>
 </section>
 
-<section class="layout">
-<div><h2>4. 手机扫码遥控</h2>
-<ol><li>手机连上同一个家庭 Wi-Fi。</li><li>打开电视应用里的「手机遥控」，用手机相机扫电视上实时显示的二维码。</li><li>在手机网页点「暂停」和「继续」，确认电视状态同步。如果二维码过期，返回电视配对页重新打开。</li></ol></div>
-<div class="panel"><div class="seq"><span>电视配对页</span><b aria-hidden="true">→</b><span>手机相机</span><b aria-hidden="true">→</b><span>手机遥控网页</span></div><div class="tag">扫码后，等页面显示电视在线。</div></div>
+<section><h2>装好后，再试这两件事</h2>
+<details><summary>用手机当遥控器</summary><p>手机连家里同一个 Wi-Fi。在电视小酷乐园右上角选<strong>手机遥控</strong>，用手机相机扫电视<strong>当时显示</strong>的二维码，点开网页。不用装手机 App。码过期就退出电视扫码页再打开。</p><div class="narrow"><figure><div class="shot"><img src="图解图片/settings-link.png" width="545" height="109" alt="电视右上角的手机遥控入口"><svg aria-hidden="true" viewBox="0 0 545 109"><path d="M140 53L175 53" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M175 53l-11.0 -6.0 -0.0 12.0z" fill="#ffd76a"/><rect x="175" y="22" width="171" height="59" rx="4" fill="none" stroke="#28303c" stroke-width="6" vector-effect="non-scaling-stroke"/><rect x="175" y="22" width="171" height="59" rx="4" fill="none" stroke="#ffd76a" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="140" cy="53" r="12" fill="#ffd76a" stroke="#28303c" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="140" y="57.536" text-anchor="middle" font-size="12.96" fill="#202938" font-weight="700">1</text></svg></div><figcaption>电视实图 · 手机遥控入口</figcaption></figure></div></details>
+<details><summary>加自己的视频</summary><p>在电脑打开解压后的 <strong>media_library</strong> 文件夹，把你有权使用的视频放进去；再回电视点「设置 → 刷新媒体库」。分享给别人时发原来的 ZIP，不要把已经用过、里面有私人视频或登录凭据的文件夹发出去。</p></details>
 </section>
-
-<section class="layout">
-<div><h2>5. 可选开启「小酷小酷」</h2>
-<ol><li>在电脑双击 <code>3-下载语音模型.cmd</code>。首次需要联网下载模型。</li><li>下载结束后，停止并重新运行「1-启动」。电脑窗口会显示识别端口和令牌。</li><li>在电视设置中补填识别和编排的端口与令牌，勾选语音并授予麦克风权限。播放视频时说「小酷小酷，暂停」。</li></ol></div>
-<div class="panel"><div class="screen"><div>识别端口　28300</div><div>编排端口　28310</div><div>☑ 启用语音唤醒</div><div class="action">允许麦克风</div></div><div class="tag">语音片段发送到自己的电脑做识别。此套件默认使用本地规则。</div></div>
-</section>
-
-<section><h2>遇到问题</h2>
-<ul>
-<li><strong>连接失败</strong> 检查电脑窗口仍打开，主机名与端口和窗口一致，电视和手机没有接入访客 Wi-Fi。家庭网络使用 Windows「专用」配置。</li>
-<li><strong>电视无法打开 APK</strong> 检查厂商是否支持从 U 盘安装 Android 应用。已有不同签名的测试版时，系统可能拒绝直接升级；卸载旧测试版会清除它的本地设置。</li>
-<li><strong>需要重新分享</strong> 转发原始 ZIP。已运行的文件夹可能有家庭媒体和令牌。</li>
-</ul>
-<aside>只在家庭网络使用。可以按启动窗口中的 Enter 停止后端。安装完 APK 后，可以撤销电视文件管理器的「安装未知应用」权限。</aside>
-</section>
-</main>
-</body>
-</html>
+</main></body></html>

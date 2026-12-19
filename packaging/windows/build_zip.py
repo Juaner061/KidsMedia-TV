@@ -19,6 +19,10 @@ WHEELS = {
 }
 
 
+# The sherpa-onnx-core 1.12.28 Windows wheel embeds Microsoft ONNX Runtime 1.23.2.
+ORT_LICENSES = HERE / "licenses" / "onnxruntime-1.23.2"
+
+
 def digest(path):
     with path.open("rb") as file:
         return hashlib.file_digest(file, "sha256").hexdigest()
@@ -75,6 +79,12 @@ def build(args):
         (runtime / "python313._pth").write_text("python313.zip\n.\nLib/site-packages\n..\n", encoding="ascii")
         for wheel in wheels:
             install_wheel(wheel, site)
+        if not (site / "sherpa_onnx/lib/onnxruntime.dll").is_file():
+            raise ValueError("Recheck the packaged ONNX Runtime and its notices for this wheel.")
+        notice_target = stage / "licenses" / ORT_LICENSES.name
+        notice_target.mkdir(parents=True)
+        for name in ("LICENSE", "ThirdPartyNotices.txt"):
+            shutil.copyfile(ORT_LICENSES / name, notice_target / name)
         for name in ("brain", "core", "media", "watchdog"):
             for path in (PROJECT / name).rglob("*"):
                 if path.suffix in {".py", ".html"} and not path.name.endswith("_test.py"):
@@ -89,17 +99,23 @@ def build(args):
                    "process_job.py": "process_job.py"}
         for original, display in entries.items():
             shutil.copyfile(HERE / original, stage / display)
+        shutil.copytree(HERE / "图解图片", stage / "图解图片")
+        shutil.copyfile(HERE / "AI安装说明.md", stage / "AI安装说明.md")
         shutil.copyfile(args.apk, stage / "KidsMedia-TV.apk")
         for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
             shutil.copyfile(PROJECT / name, stage / name)
+        with zipfile.ZipFile(args.apk) as apk:
+            if any(name.lower().startswith("assets/") and name.lower().endswith(".mp4")
+                   for name in apk.namelist()):
+                raise SystemExit("Demo video belongs in the Windows media library, not the APK.")
         samples = stage / "media_library" / "动画示例"
         samples.mkdir(parents=True)
-        if args.sample:
-            for name in ("01-色彩图样.mp4", "02-色彩图样.mp4"):
-                shutil.copyfile(args.sample, samples / name)
+        shutil.copyfile(args.sample, samples / "01-小酷乐园宣传片.mp4")
+        shutil.copyfile(HERE / "cover.jpg", samples / "cover.jpg")
         (stage / "包内组件.txt").write_text(
             "CPython 3.13.14 Windows amd64\nhttps://www.python.org/downloads/release/python-31314/\n"
-            "许可证见 runtime/LICENSE.txt 和各运行库的 dist-info 目录。\n\n"
+            "许可证见 runtime/LICENSE.txt 和各运行库的 dist-info 目录。\n"
+            "sherpa-onnx-core 内含 ONNX Runtime 1.23.2；许可及告知见 licenses/onnxruntime-1.23.2/。\n\n"
             + "".join(f"{name} {version}\n" for name, version in WHEELS.items()), encoding="utf-8")
         interim = Path(scratch) / "package.zip"
         with zipfile.ZipFile(interim, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=5) as archive:
@@ -114,5 +130,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("python-zip", "wheels", "apk", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
-    parser.add_argument("--sample", type=Path)
+    parser.add_argument("--sample", type=Path, required=True, help="Approved promo MP4 for the Windows media library.")
     build(parser.parse_args())

@@ -6,6 +6,8 @@ run/
 *.token
 *.keystore
 *.jks
+*.p12
+*.pfx
 
 # ---- 凭据类文件 (插件登录态, 严禁提交) ----
 bili_cookies.json
@@ -58,6 +60,8 @@ venv/
 *.mp3
 *.apk
 *.idsig
+KidsMedia-TV-*-Windows-*.zip
+KidsMedia-TV-*-Windows-*.zip.sha256
 android/.gradle/
 android/**/build/
 android/local.properties

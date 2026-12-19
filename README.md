@@ -2,9 +2,17 @@
 
 用 Android TV 浏览和播放家庭媒体库，用手机浏览器扫码遥控。可在电视上启用「小酷小酷」语音唤醒与播放控制，也可为故事配置语音合成。
 
-**预览版。** 当前包含可构建的 Android TV 源码和三个 Python 后端。Windows x64 已验证后端回归测试和 SenseVoice 模型转写。Android 真机验收、Linux 与 NAS 实机验收仍待完成。
+**预览版，面向 Windows x64 电脑 + Android TV。** 已在一台 Android 9 电视上验证播放和手机遥控。语音是可选功能，不是看视频的前提。
 
-## 在本机启动
+## 直接体验
+
+1. 解压 Windows ZIP，打开包内「安装图解.html」，双击「1-启动.cmd」。不需要自行安装 Python 或 ONNX Runtime。
+2. 按图解在同一家庭网络的电视上安装 `KidsMedia-TV.apk`、连接电脑。电视可从电脑播放「动画示例」中的小酷乐园宣传片；ZIP 不附送其他影视内容。
+3. 想用手机遥控时，扫电视上的配对码。想加自己的视频，将有权使用的视频放入包内 `media_library`。
+
+便携包媒体端口是 `28090`；下方源码启动和配置示例使用 `8090`。
+
+## 从源码启动
 
 安装 Python 3.12。在仓库根目录执行以下命令。Windows 可将命令中的 `.venv/bin/python` 换成 `.venv\Scripts\python.exe`。
 
@@ -29,7 +37,7 @@ python -m venv .venv
 ## 连接电视和手机
 
 1. 按 [Android TV 构建说明](android/README.md) 构建并安装 APK。
-2. 按 [Windows](docs/deploy-windows.md) 或 [Linux](docs/deploy-linux.md) 指南开放家庭局域网。默认端口是 Media `8090`、ASR `8300`、Brain `8310`。
+2. 按 [Windows](docs/deploy-windows.md) 指南开放家庭局域网。默认端口是 Media `8090`、ASR `8300`、Brain `8310`。
 3. 在电视的「设置 → 配置后端与语音」填写后端地址和对应 token。需要语音时，再开启麦克风。用电视的「手机遥控」页扫码，或在手机上打开后端 `/remote` 并输入一次性配对码。
 
 默认监听 `127.0.0.1`。在局域网使用时，将访问权限限制到家庭设备。ASR、Brain 和电视端媒体接口使用 Bearer token，手机配对后获得独立凭据。局域网连接使用 HTTP，请勿做公网端口映射。详见 [安全与隐私](SECURITY.md)。
