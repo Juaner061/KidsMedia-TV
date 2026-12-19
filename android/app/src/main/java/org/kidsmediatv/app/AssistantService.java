@@ -64,7 +64,7 @@ public class AssistantService extends Service {
                 : new Notification.Builder(this);
         BackendConfig.load(this);
         boolean voice = BackendConfig.voiceAllowed(this);
-        b.setSmallIcon(R.drawable.app_icon)
+        b.setSmallIcon(R.drawable.notification_icon)
                 .setContentTitle("KidsMedia TV")
                 .setContentText(voice ? "麦克风已启用，可说“小酷小酷”唤醒" : "媒体播放与手机遥控")
                 .setOngoing(true);

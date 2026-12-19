@@ -1,7 +1,11 @@
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="72dp" android:height="72dp" android:viewportWidth="72" android:viewportHeight="72">
-    <path android:fillColor="#215075" android:pathData="M9,15h54v38h-54z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M31,24l17,10 -17,10z" />
-    <path android:fillColor="#215075" android:pathData="M25,57h22v4h-22z" />
-</vector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#38A6F2" android:endColor="#83DEFF" />
+            <corners android:radius="14dp" />
+            <size android:width="72dp" android:height="72dp" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/park_star" android:left="4dp" android:right="4dp"
+        android:top="2dp" android:bottom="6dp" />
+</layer-list>

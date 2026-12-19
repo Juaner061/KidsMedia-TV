@@ -10,12 +10,8 @@
 
 ## GitHub
 
-本地 `codex/github-preview` 是只含一个新根提交的发布分支。将空 GitHub 仓库配置为 `origin` 后，推送这个分支为远端的 `main`。
+先确认当前发布分支及其完整历史，然后冻结待发布的提交。不要把本地其他开发分支或私有媒体一起推送。
 
-```bash
-git push origin codex/github-preview:main
-```
-
-检查 Windows、Linux 和 Android GitHub Actions 的结果。启用秘密扫描、Push Protection 和私下漏洞报告。CI 建立稳定检查之后，为 `main` 启用对应的合并要求。
+发布验收只承诺 Windows x64 + Android TV。检查 Windows 与 Android 构建；其它系统不需要作为发布门槛。网盘 ZIP 按 [Windows 打包说明](../packaging/windows/README.md) 验收，不单独拆发运行库或删去许可文件。
 
 发布源码时标记预览版本。供他人安装的 APK 使用独立的发布签名，并在安装包说明中注明签名和校验值。调试 APK 用于本地验收。

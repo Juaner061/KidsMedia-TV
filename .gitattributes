@@ -1,2 +1,5 @@
 android/gradlew text eol=lf
 android/gradlew.bat text eol=crlf
+
+# Preserve upstream ONNX Runtime notices byte-for-byte.
+packaging/windows/licenses/onnxruntime-*/** -text

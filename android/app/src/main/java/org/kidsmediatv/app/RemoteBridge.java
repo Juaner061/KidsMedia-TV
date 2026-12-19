@@ -135,6 +135,7 @@ public final class RemoteBridge {
             case "SET_MUTE": ok = core.remoteSetMute(cmd.optBoolean("muted", true)); break;
             case "SHOW_VIDEO": ok = core.showVideoSurface(); break;
             case "SET_VOLUME": ok = core.remoteSetVolume((float) cmd.optDouble("volume", 1.0)); break;
+            case "SET_VOLUME_STEP": ok = core.remoteSetVolumeStep(cmd.optInt("step", -1)); break;
             case "SET_PLAY_MODE": ok = core.setPlayMode(cmd.optString("mode", "SEQ")); break;   // P19
             default: ok = false;
         }

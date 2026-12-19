@@ -484,6 +484,8 @@ function famOf(mediaId){
   }
   return null;
 }
+// New URL to retire covers cached before the server began requiring revalidation.
+function coverUrl(key){ return "/api/cover/" + encodeURIComponent(key) + "?w=240&v=2"; }
 function catCls(c){ return c==="songs"?"songs":(c==="book"?"book":(c==="audio"?"audio":"animation")); }
 function catGlyph(c){ return c==="songs"?"♪":(c==="book"?"书":(c==="audio"?"♪":"▶")); }
 function setCover(imgId, phId, phCls, key){
@@ -491,7 +493,7 @@ function setCover(imgId, phId, phCls, key){
   ph.className = "ph " + phCls;
   img.style.display = "";
   if(!key){ img.style.display = "none"; return; }
-  const url = "/api/cover/" + encodeURIComponent(key) + "?w=240";
+  const url = coverUrl(key);
   if(img.getAttribute("src") === url) return;
   img.onerror = () => { img.style.display = "none"; };
   img.src = url;
@@ -614,7 +616,7 @@ function famCard(f){
   const img = document.createElement("img");
   img.loading = "lazy"; img.alt = "";
   img.onerror = () => img.remove();
-  img.src = "/api/cover/" + encodeURIComponent(f.family_id) + "?w=240";
+  img.src = coverUrl(f.family_id);
   cov.appendChild(img);
   d.appendChild(cov);
   const t = document.createElement("div"); t.className = "t"; t.textContent = f.display_title; d.appendChild(t);
@@ -632,7 +634,7 @@ function cwCard(c){
   const img = document.createElement("img");
   img.loading = "lazy"; img.alt = "";
   img.onerror = () => img.remove();
-  img.src = "/api/cover/" + encodeURIComponent(c.season_media_id || c.family_id) + "?w=240";
+  img.src = coverUrl(c.season_media_id || c.family_id);
   cov.appendChild(img);
   const pct = c.duration_ms ? Math.min(100, Math.round(c.position_ms*100/c.duration_ms)) : 0;
   const bar = document.createElement("div"); bar.className = "bar";
